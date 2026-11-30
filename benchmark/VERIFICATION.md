@@ -1,7 +1,10 @@
 # MolDraft verifier
 
-`structure_verifier.py` is the implementation used for the 2,700 main and 300
-ablation records. Install `requirements-current.txt` in Python 3.12, with
+`structure_verifier.py` is the current verifier, v19. The 2,700 main and 300
+ablation records were scored with v18, which remains in this repository's history.
+v19 differs in one rule, described under "Symmetric molecules" below; it can
+turn a v18 `wrong_stereo` verdict into a pass and changes no other verdict.
+Install `requirements-current.txt` in Python 3.12, with
 xTB 6.7.1 available separately for GFN2 single points. MAPPA is unmodified.
 
 Compute GT and prediction WBO matrices at the reference charge/spin without
@@ -16,9 +19,25 @@ watchdog to both xTB single points and the structure comparison. Use
 
 The unchanged native MAPPA search uses 3 seeds, branch cap 10000, iso tolerance
 1, graph/cut floor 0.15, ordinary/metal WBO-change thresholds 0.5/0.3 and no cut
-sweep. One native zero-event correspondence is used for all coordinate checks.
-R/S-related configuration, E/Z, supported axes and configuration loss are
-checked without enumerating alternative molecular mappings.
+sweep. One native zero-event correspondence is taken for the coordinate checks:
+R/S-related configuration, E/Z, supported axes and configuration loss.
+
+## Symmetric molecules
+
+A connectivity mapping cannot tell symmetry-equivalent atoms apart. When a
+molecule has equivalent stereocentres of opposite handedness, as in a meso
+compound or a metal-bound cyclooctadiene, MAPPA may return the mirror-related
+correspondence, under which a correct structure looks inverted. If the first
+correspondence fails a stereo check, v19 therefore tries the correspondences
+related to it by a symmetry of the reference bond graph (WBO>=0.15, elements
+kept). It accepts one that has zero bond events and passes every coordinate
+check. An answer fails stereo only when none of them passes. The record keeps
+the number of correspondences checked and whether the accepted one differs
+from MAPPA's.
+
+`tests/test_symmetric_stereo.py` scores released answers that fix this
+behaviour. Run `python -m pytest tests` from the repository root in the
+benchmark environment.
 
 Coordination reference contacts require WBO>=0.15, without a bond-length cutoff.
 Adjacent non-H, nonmetal donors connected in a separate WBO-only covalent
@@ -38,6 +57,7 @@ tolerances; general metal Delta/Lambda chirality is not claimed.
 
 Scores have only pass and fail. Timeouts, no required MAPPA correspondence and
 xTB failures are fail, with raw diagnostic flags retained as failure reasons.
-Every main-model or ablation rate has denominator 300. Exact settings are in
-`verification_policy.json` and each verification record. Reference and answer
+Every main-model or ablation rate has denominator 300. The settings of the
+released v18 records are in `verification_policy.json`; each verification
+record carries its own. Reference and answer
 hashes are included in the answer indices and verdict records.

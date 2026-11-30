@@ -193,7 +193,7 @@ def main():
     new.add_argument("--xtb-threads", type=positive, default=4)
     new.add_argument("--limit", type=positive, help="generate a small subset to check the installation")
 
-    score = sub.add_parser("verify", help="score a run with the published v18 verifier")
+    score = sub.add_parser("verify", help="score a run with the current verifier")
     score.set_defaults(action=verify)
     score.add_argument("--run", type=Path, required=True)
     score.add_argument("--workers", type=positive, default=1)

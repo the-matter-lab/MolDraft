@@ -36,7 +36,7 @@ The release includes 2,605 main answers, 300 ablation answers, and all 3,000 ses
 
 ## Quick start
 
-The repository includes the data, a standalone four-tool agent, and the published verifier. Use the current `main` branch to run new evaluations.
+The repository includes the data, a standalone four-tool agent, and the verifier. Use the current `main` branch to run new evaluations.
 
 ```bash
 git clone https://github.com/the-matter-lab/MolDraft-data.git
@@ -86,7 +86,7 @@ python -m benchmark verify --run work/gpt-6.1-sol --workers 4
 
 The default agent exposes `view_png_file`, `view_molecule`, `constraint_xtb`, and `bash_kernel`. Add `--profile png-bash` to the generation command to run the two-tool ablation in a fresh output directory. The runner uses the deposited prompts, reasoning levels, one attempt per molecule and at most 100 model calls per attempt. Endpoint behavior and sampling can affect newly generated answers. The deposited results remain the record of the published runs.
 
-Scoring uses v18 with a 300-second whole-case watchdog. The `verify` command writes `eval/verification.json` and `eval/per_case.csv` inside the run directory. Every attempt is in the denominator, including missing answers and verifier failures. A limited run is a subset check. See the [verification method](benchmark/VERIFICATION.md) and [recorded policy](benchmark/verification_policy.json).
+Scoring uses the current verifier, v19, with a 300-second whole-case watchdog. The deposited results were scored with v18, which differs only for [symmetric molecules](benchmark/VERIFICATION.md#symmetric-molecules). The `verify` command writes `eval/verification.json` and `eval/per_case.csv` inside the run directory. Every attempt is in the denominator, including missing answers and verifier failures. A limited run is a subset check. See the [verification method](benchmark/VERIFICATION.md) and [recorded policy](benchmark/verification_policy.json).
 
 You can also score your own reference/answer pair without calling a model:
 

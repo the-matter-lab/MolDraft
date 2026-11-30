@@ -1,6 +1,8 @@
 """Coordinate verification after xTB, using pinned MAPPA and explicit stereo gates.
 
-MAPPA fixes one atom correspondence for stereo checks. Coarse ligand geometry
+MAPPA supplies one atom correspondence. It is defined only up to the symmetry
+of the reference bond graph, so a failed stereo check is repeated on the
+symmetry-related correspondences. Coarse ligand geometry
 compares angle profiles within chemical site-pair classes; it is not a general
 metal-chirality or full spatial-correspondence test. Whole-molecule RMSD and
 ordinary rotatable-bond torsions are not acceptance criteria. All atom indices in the
@@ -19,7 +21,7 @@ import networkx as nx
 import numpy as np
 
 MAPPA_COMMIT = "2f9762e1e09801e619cfd537abf3798ae8b0f3de"
-VERIFIER_VERSION = "moldraft.stereochemistry/v18"
+VERIFIER_VERSION = "moldraft.stereochemistry/v19"
 
 
 class VerificationUnresolved(RuntimeError):
@@ -442,6 +444,50 @@ def check_mapping(constraints, xyzP, mapping, policy=VerificationPolicy(), predi
             "geometry_pass": not any(f["kind"] == "coordination" for f in failures)}
 
 
+def _stereo_atoms(constraints):
+    """Reference atoms whose mapped positions decide a configuration."""
+    atoms = set()
+    for constraint in constraints:
+        if constraint["kind"] != "coordination":
+            atoms.update(constraint["atoms"])
+            if constraint["kind"] == "pyramidal":
+                atoms.add(constraint["center"])
+    return sorted(atoms)
+
+
+def _symmetry_generators(graph):
+    """Generators of the reference bond graph's symmetries, keeping elements."""
+    import pynauty
+    colors = {}
+    for atom in graph:
+        colors.setdefault(graph.nodes[atom]["element"], set()).add(atom)
+    generators = pynauty.autgrp(pynauty.Graph(
+        len(graph), adjacency_dict={atom: sorted(graph[atom]) for atom in graph},
+        vertex_coloring=[colors[element] for element in sorted(colors)]))[0]
+    return [tuple(generator) for generator in generators]
+
+
+def _symmetry_related(mapping, generators, atoms):
+    """Other correspondences that differ from ``mapping`` by a reference symmetry.
+
+    A connectivity mapping cannot tell symmetry-equivalent atoms apart, so each
+    of these is as valid as the one MAPPA returned. Only the placement of
+    ``atoms`` can change a stereo verdict; one correspondence is produced for
+    each distinct placement, without listing the whole symmetry group.
+    """
+    identity = tuple(range(len(mapping)))
+    placements = {tuple(identity[atom] for atom in atoms)}
+    queue = [identity]
+    for symmetry in queue:
+        for generator in generators:
+            image = tuple(generator[atom] for atom in symmetry)
+            placement = tuple(image[atom] for atom in atoms)
+            if placement not in placements:
+                placements.add(placement)
+                queue.append(image)
+                yield {atom: mapping[image[atom]] for atom in identity}
+
+
 def _bond_changes(mapping, wboR, wboP, elements, policy):
     from mappa.frag import classify_bonds
     if set(mapping) != set(range(len(elements))) or set(mapping.values()) != set(range(len(elements))):
@@ -513,11 +559,13 @@ def _mappa_one_mapping(problem, policy, info):
 
 def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
                   policy=VerificationPolicy(), annotations=None, wall_time_seconds=300.):
-    """MAPPA connectivity, then one coordinate check on its unchanged mapping.
+    """MAPPA connectivity, then coordinate checks on its mapping.
 
-    The caller enforces the whole-case wall time. MolDraft neither searches for
-    alternative correspondences nor re-proves membership in native families.
-    A negative coordinate result describes this one selected correspondence.
+    The caller enforces the whole-case wall time. MAPPA decides connectivity
+    and returns one correspondence. If that one fails a stereo check, the
+    correspondences related to it by a symmetry of the reference bond graph are
+    tried; one with zero bond events that passes every coordinate check is
+    accepted. A negative result therefore covers all of them.
     """
     from collections import Counter
     from mappa import AAMProblem, MolecularEndpoint
@@ -539,7 +587,7 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
                 mapping_selection='first_upstream_zero_event_candidate',
                 wall_time_seconds=wall_time_seconds, timeout_authority='caller_whole_case_watchdog',
                 mapping_changed_by_stereo=False, coordinate_checks=0,
-                stereo_decision_scope='single_MAPPA_correspondence',
+                stereo_decision_scope='MAPPA_correspondence_and_reference_symmetry',
                 coordination_decision_scope='reference_sites_WBO_retention_and_chemical_angle_profiles')
     record['mappa'] = info
     started = time.monotonic()
@@ -570,11 +618,21 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
                     'mapping': [mapping[i] for i in range(len(mapping))],
                     'error': 'Selected complete mapping has nonzero WBO bond events'}
         record.update(aam_pass=True, n_broken=0, n_formed=0)
-        _, constraints, skipped = reference_constraints(elementsR, xyzR, wboR, policy, annotations)
+        graph, constraints, skipped = reference_constraints(elementsR, xyzR, wboR, policy, annotations)
         topology = _graphs(elementsP, xyzP, wboP, policy)
         checked = check_mapping(constraints, xyzP, mapping, policy, topology, wboP)
         info['coordinate_checks'] = 1
-        return _finish(record, checked, mapping, skipped)
+        if not checked['stereo_pass']:
+            for candidate in _symmetry_related(mapping, _symmetry_generators(graph), _stereo_atoms(constraints)):
+                info['coordinate_checks'] += 1
+                retried = check_mapping(constraints, xyzP, candidate, policy, topology, wboP)
+                # A graph symmetry need not preserve bond orders; keep MAPPA's event verdict.
+                if (retried['stereo_pass'] and retried['geometry_pass']
+                        and _bond_changes(candidate, wboR, wboP, elementsR, policy) == (0, 0)):
+                    mapping, checked = candidate, retried
+                    info['mapping_changed_by_stereo'] = True
+                    break
+        return _finish(record, checked, mapping, skipped, info['coordinate_checks'])
     except VerificationUnresolved as exc:
         exc.verification_record = record
         raise
@@ -582,10 +640,10 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
         info['seconds'] = round(time.monotonic() - started, 6)
 
 
-def _finish(record, checked, mapping, skipped):
+def _finish(record, checked, mapping, skipped, mappings_checked):
     record.update(checked)
     record.update(mapping=[mapping[i] for i in range(len(mapping))],
-                  reference_skipped=skipped, mappings_checked=1,
+                  reference_skipped=skipped, mappings_checked=mappings_checked,
                   stereo_centres=checked["counts"]["tetrahedral"] + checked["counts"]["pyramidal"],
                   stereo_inverted=sum(f["reason"] == "configuration_inverted" and f["kind"] in {"tetrahedral", "pyramidal"}
                                       for f in checked["failures"]),

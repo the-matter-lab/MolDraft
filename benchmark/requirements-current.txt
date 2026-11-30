@@ -1,4 +1,5 @@
 numpy
 networkx
 ase
+pynauty
 mappa[postprocessing] @ git+https://github.com/yunhzou/MAPPA-AAM.git@2f9762e1e09801e619cfd537abf3798ae8b0f3de

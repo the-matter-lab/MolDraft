@@ -1,4 +1,4 @@
-"""Whole-case watchdog and GFN2-xTB inputs for the published v18 verifier."""
+"""Whole-case watchdog and GFN2-xTB inputs for the verifier."""
 from __future__ import annotations
 
 from collections import Counter
