@@ -379,6 +379,8 @@ def render_page(doc: dict, template: Path | None = None, out: Path | None = None
         charts_markup, doc["charts"] = charts.charts_html(doc)
     payload = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     site = doc["site"]
+    ranked_passed = sum(entry["passed"] for entry in doc["entries"])
+    ranked_attempts = sum(entry["n"] for entry in doc["entries"])
     subs = {
         "__LEADERBOARD_JSON__": payload,
         "__LOGO_SPRITE__": logo_sprite(),
@@ -399,6 +401,11 @@ def render_page(doc: dict, template: Path | None = None, out: Path | None = None
         "__N_MODELS__": str(doc["benchmark"]["runs"]),
         "__LATEST_DATE__": display_date(doc["publication_date"]),
         "__LATEST_ATTEMPTS__": f'{doc["latest_attempts"]:,}',
+        "__LATEST_PASSED__": f'{doc["latest_passes"]:,}',
+        "__LATEST_RATE__": f'{100 * doc["latest_passes"] / doc["latest_attempts"]:.2f}%',
+        "__RANKED_ATTEMPTS__": f'{ranked_attempts:,}',
+        "__RANKED_PASSED__": f'{ranked_passed:,}',
+        "__RANKED_RATE__": f'{100 * ranked_passed / ranked_attempts:.2f}%',
         "__ABLATION_PASSED__": str(doc["ablation_passed"]),
     }
     for k, v in subs.items():
@@ -480,17 +487,24 @@ def check_site() -> int:
             problems.append("website must describe all three checks")
         if DATA_REPO:
             expected = build_doc()
-            for key in ("source_files", "entries", "atom_bins", "benchmark"):
+            for key in ("source_files", "entries", "atom_bins", "benchmark", "result_set",
+                        "latest_passes", "latest_attempts", "ablation_passed"):
                 if doc.get(key) != expected[key]:
                     problems.append(f"leaderboard {key} differs from the latest complete results")
-        if "charts" in doc and index.exists():
-            problems += charts.check_charts(index.read_text(), doc["charts"])
-            for variant in doc["charts"]:
+        expected_markup, expected_charts = charts.charts_html(doc)
+        if doc.get("charts") != expected_charts:
+            problems.append("chart data differs from the leaderboard results")
+        if index.exists():
+            page = index.read_text()
+            if expected_markup not in page:
+                problems.append("inline charts differ from the leaderboard results")
+            problems += charts.check_charts(page, expected_charts)
+            for variant in expected_charts:
                 f = SITE / "charts" / f"{variant}.svg"
                 if not f.exists():
                     problems.append(f"standalone chart missing: charts/{variant}.svg")
-                elif "var(" in f.read_text():
-                    problems.append(f"charts/{variant}.svg still contains CSS variables")
+                elif f.read_text() != standalone_chart(doc, variant):
+                    problems.append(f"charts/{variant}.svg differs from the leaderboard results")
     else:
         problems.append("site/data/leaderboard.json missing")
     gallery = SITE / "data_300_new.html"
@@ -525,6 +539,15 @@ def check_site() -> int:
     return 0
 
 
+def standalone_chart(doc: dict, variant: str) -> str:
+    if variant in charts.VARIANTS:
+        svg = charts.render_svg(charts.layout(doc["entries"], variant), literal=True)
+    else:
+        series = charts.bin_series(doc["atom_bins"], doc["entries"], "all", {})
+        svg = charts.render_bins_svg(doc["atom_bins"], literal=True, series=series)
+    return svg + "\n"
+
+
 def main() -> int:
     global DATA_REPO, SITE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -546,12 +569,7 @@ def main() -> int:
         charts_markup, doc["charts"] = charts.charts_html(doc)
         (SITE / "charts").mkdir(parents=True, exist_ok=True)
         for variant in doc["charts"]:
-            if variant in charts.VARIANTS:
-                svg = charts.render_svg(charts.layout(doc["entries"], variant), literal=True)
-            else:
-                svg = charts.render_bins_svg(doc["atom_bins"], literal=True,
-                                             series=charts.bin_series(doc["atom_bins"], doc["entries"], "all", {}))
-            (SITE / "charts" / f"{variant}.svg").write_text(svg + "\n")
+            (SITE / "charts" / f"{variant}.svg").write_text(standalone_chart(doc, variant))
         (SITE / "data").mkdir(parents=True, exist_ok=True)
         out = SITE / "data" / "leaderboard.json"
         out.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + "\n")

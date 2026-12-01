@@ -375,15 +375,16 @@ def render_bins_svg(ab: dict, literal: bool = False, title_id: str = "chart-atom
     bins = ab["bins"]
     if series is None:
         series = bin_series(ab, [], "all", {})
+    height = H + 34 if len(series) > 1 else H
     o = []
-    o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+    o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {height}" width="{W}" height="{height}" '
              f'role="img" aria-labelledby="{title_id}" class="chart-svg" data-variant="atoms" data-mode="{escape(mode)}" '
              f'font-family="{escape(FONT)}">')
     who = ", ".join(s["label"] for s in series)
     o.append(f'<title id="{title_id}">Success rate vs molecule size: {escape(who)}</title>')
     o.append(f'<desc>Success rate per atom-count bin for {escape(who)}.</desc>')
     if literal:
-        o.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="{t["bg"]}"/>')
+        o.append(f'<rect x="0" y="0" width="{W}" height="{height}" fill="{t["bg"]}"/>')
     o.append('<g class="grid" stroke-width="1">')
     for yv in range(0, 101, 20):
         yy = py(yv)
@@ -427,12 +428,15 @@ def render_bins_svg(ab: dict, literal: bool = False, title_id: str = "chart-atom
             if k == 1:
                 o.append(f'<text x="{cx:.1f}" y="{top - 8:.1f}" text-anchor="middle" font-size="13" fill="{t["fg"]}">{rate:.1f}%</text>')
     o.append('</g>')
-    if k > 1:  # legend inside the plot, top-left
+    if k > 1:
+        widths = [18 + len(s["label"]) * CHAR_W * 12 for s in series]
+        spacing = 22
+        x = (PX0 + PX1 - sum(widths) - (k - 1) * spacing) / 2
         o.append(f'<g class="legend" font-size="12" fill="{t["fg"]}">')
-        for j, s in enumerate(series):
-            yy = PY0 + 14 + j * 18
-            o.append(f'<rect x="{PX0 + 12}" y="{yy - 6}" width="12" height="12" fill="{s["color"]}"/>')
-            o.append(f'<text x="{PX0 + 30}" y="{yy}" dominant-baseline="middle">{escape(s["label"])}</text>')
+        for s, width in zip(series, widths):
+            o.append(f'<rect x="{x:.1f}" y="{H + 10}" width="12" height="12" fill="{s["color"]}"/>')
+            o.append(f'<text x="{x + 18:.1f}" y="{H + 16}" dominant-baseline="middle">{escape(s["label"])}</text>')
+            x += width + spacing
         o.append('</g>')
     o.append('</svg>')
     return "\n".join(o)
@@ -471,6 +475,9 @@ def charts_html(doc: dict) -> tuple[str, dict]:
         v = VARIANTS[variant]
         svg = render_svg(lay)
         notes = footnotes(entries)
+        coverage = f'Shows {len(lay["points"])} of {len(entries)} ranked models.'
+        if len(lay["points"]) < len(entries) and variant == "cost":
+            coverage += " Models without a verified USD cost are omitted."
         meta[variant] = dict(
             x_label=v["x_label"], domain=[lay["lo"], lay["hi"]], ticks=lay["ticks"],
             frontier=lay["frontier"],
@@ -483,7 +490,7 @@ def charts_html(doc: dict) -> tuple[str, dict]:
             f'  <div class="card chart-card">\n'
             f'    <div class="chart-head"><span>{escape(v["title"])}</span></div>\n'
             f'    <div class="chart-body">\n{svg}\n    </div>\n'
-            f'    <footer class="card-footer">{escape(v["footer"])}</footer>\n'
+            f'    <footer class="card-footer">{escape(coverage)} {escape(v["footer"])}</footer>\n'
             f'    <ol class="chart-notes">' + "".join(f"<li>{escape(n)}</li>" for n in notes) + '</ol>\n'
             f'  </div>\n</div>')
     ab = doc.get("atom_bins")
@@ -507,7 +514,8 @@ def charts_html(doc: dict) -> tuple[str, dict]:
             '    <div class="chart-body">\n' + "\n".join(svgs) + '\n    </div>\n'
             '    <div class="chip-row" role="group" aria-label="Model">' + "".join(chips) + '</div>\n'
             '    <footer class="card-footer">Success rate per atom-count bin (bins are quantiles of the 300 molecules). '
-            'ALL MODELS pools every attempt in the bin; TOP 5 compares the five best models by overall success rate.</footer>\n'
+            f'ALL MODELS pools every attempt in the bin across the {len(entries)} ranked models. '
+            'TOP 5 compares the five best models by overall success rate.</footer>\n'
             '  </div>\n</div>')
         meta["atoms"] = dict(n_bins=ab["n_bins"], labels=[b["label"] for b in ab["bins"]], modes=[m for m, _ in modes])
     return "\n".join(html_parts), meta
