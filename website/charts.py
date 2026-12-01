@@ -444,17 +444,21 @@ def footnotes(entries: list[dict]) -> list[str]:
     for e in entries:
         c = e.get("cost_usd") or {}
         name = e.get("display_name") or e["model_id"]
+        if c.get("total") is None:
+            notes.append(f"{name}: no verified USD cost was available.")
         if (e.get("sessions_without_usage") or 0) > 0:
+            metric = "tokens and cost" if c.get("total") is not None else "tokens"
             notes.append(f"{name}: {e['sessions_without_usage']} of {e.get('n', 300)} sessions returned no usage record; "
-                         f"its tokens and cost are lower bounds.")
-        if (e.get("tokens") or {}).get("cache_hit_pct") == 0:
+                         f"its {metric} are lower bounds.")
+        if c.get("total") is not None and (e.get("tokens") or {}).get("cache_hit_pct") == 0:
             notes.append(f"{name}: no cached reads were reported, so its cost assumes uncached input.")
-    efforts = {e.get("effort") for e in entries if e.get("effort")}
-    if len(efforts) > 1:
-        odd = [f"{e.get('display_name') or e['model_id']} ({e['effort']})" for e in entries
-               if e.get("effort") != max(efforts, key=lambda x: sum(1 for q in entries if q.get("effort") == x))]
-        if odd:
-            notes.append("Reasoning effort differs: " + ", ".join(odd) + "; all others ran at high.")
+    configured = [e for e in entries if e.get("effort")]
+    if len({e["effort"] for e in configured}) > 1:
+        grouped = {}
+        for e in configured:
+            grouped.setdefault(e["effort"], []).append(e["display_name"])
+        notes.extend("Reasoning effort " + effort + ": " + ", ".join(names) + "."
+                     for effort, names in grouped.items() if effort != "high")
     return notes
 
 

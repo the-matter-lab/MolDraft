@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the MolDraft leaderboard and charts from v18 evaluation records."""
+"""Build the MolDraft leaderboard and charts from the latest complete results."""
 from __future__ import annotations
 
 import argparse
@@ -26,6 +26,7 @@ DATA_REPO = HERE.parent if (HERE.parent / "release.json").exists() else None
 SITE = HERE.parent / "docs" if DATA_REPO else HERE / "site"
 TEMPLATES = HERE / "templates"
 META = HERE / "models_meta.json"
+LATEST = Path("results/latest")
 
 Z95 = 1.959963984540054
 SOURCE_ORDER = ["vsepr", "np", "literature"]
@@ -113,25 +114,30 @@ def build_doc() -> dict:
     categories = {row["id"]: row["category"] for row in index}
     efforts = {row["id"]: row["reasoning_effort"] for row in settings["models"]}
     supplemental = load_supplemental_runs(release, settings)
-    source_paths = ["release.json", "data/index.csv", "configuration/models.json", "configuration/user_prompt.txt", "analysis/results_metrics.json"]
+    latest_path = DATA_REPO / LATEST / "manifest.json"
+    latest = json.loads(latest_path.read_text())
+    verifier = latest["verifier"]
+    assert latest["n_molecules"] == len(index)
+    assert latest["leaderboard_models"] == sum(m["cohort"] == "leaderboard" for m in latest["models"].values())
+    assert latest["n_attempts"] == sum(m["attempts"] for m in latest["models"].values())
+    source_paths = [str(latest_path.relative_to(DATA_REPO)), "release.json", "data/index.csv", "configuration/models.json", "configuration/user_prompt.txt", "analysis/results_metrics.json"]
     meta["benchmark"]["prompt"] = (DATA_REPO / "configuration/user_prompt.txt").read_text().strip()
     cases = {}
     entries = []
-    for model in (*release["models"], *supplemental):
+    latest_models = [m for m, row in latest["models"].items() if row["cohort"] == "leaderboard"]
+    for model in latest_models:
         mm = meta["models"][model]
         date = None
         if model in supplemental:
             path, run, tokens, cost_rows = supplemental[model]
-            verification = run
             usage = run["rows"]
             cost = float(round(sum(cost_rows), 2))
             cost_basis = run["pricing"]["basis"]
             effort = run["reasoning_effort"]
             date = run["evaluated_date"]
             source_paths.append(str(path.relative_to(DATA_REPO)))
-        else:
+        elif model in release["models"]:
             folder = DATA_REPO / "results/final_results" / model
-            verification = json.loads((folder / "verification.json").read_text())
             summary = json.loads((folder / "summary.json").read_text())
             with (folder / "per_case.csv").open(newline="") as handle:
                 usage = list(csv.DictReader(handle))
@@ -139,14 +145,29 @@ def build_doc() -> dict:
             cost_rows = [float(row["cost_usd"]) for row in usage]
             effort = efforts[model]
             source_paths.extend(str((folder / name).relative_to(DATA_REPO))
-                                for name in ("verification.json", "summary.json", "per_case.csv"))
+                                for name in ("summary.json", "per_case.csv"))
+        else:
+            folder = DATA_REPO / LATEST / model
+            run = json.loads((folder / "run.json").read_text())
+            with (folder / "usage.csv").open(newline="") as handle:
+                usage = list(csv.DictReader(handle))
+            tokens = {key: sum(int(row[key]) for row in usage)
+                      for key in ("input_tokens", "output_tokens", "cached_tokens", "model_calls")}
+            cost, cost_rows, cost_basis = None, [], run["cost_basis"]
+            effort, date = run["reasoning_effort"], run["evaluated_date"]
+            source_paths.extend(str((folder / name).relative_to(DATA_REPO)) for name in ("run.json", "usage.csv"))
+        score_file = DATA_REPO / LATEST / model / "verification.json"
+        verification = json.loads(score_file.read_text())
+        source_paths.append(str(score_file.relative_to(DATA_REPO)))
         rows = verification["rows"]
         assert len(rows) == len(usage) == len(index)
         assert {row["name"] for row in rows} == set(categories)
-        assert {row["verifier_version"] for row in rows} == {release["current_verifier_version"]}
-        assert verification["verifier"]["schema"] == "moldraft.stereochemistry/v18"
+        assert {row["name"] for row in usage} == set(categories)
+        assert {row["verifier_version"] for row in rows} == {verifier["schema"]}
+        assert verification["verifier"] == verifier
+        assert verification["result_set"] == latest["result_set"]
         passed = sum(is_pass(row) for row in rows)
-        assert passed == verification["n_pass"]
+        assert passed == verification["n_pass"] == latest["models"][model]["passed"]
         cases[model] = rows
         errors = sum(bool(row["verifier_error"]) for row in rows)
         flags = Counter(row["flag"] for row in rows)
@@ -154,8 +175,6 @@ def build_doc() -> dict:
         token_rows = [int(row["input_tokens"]) + int(row["output_tokens"]) for row in usage]
         inp, out, cached = (int(tokens[key]) for key in ["input_tokens", "output_tokens", "cached_tokens"])
         if model in release["models"]:
-            assert passed == release["models"][model]["passes"] == summary["overall"]["passed"]
-            assert passed == metrics["resources"][model]["passed"]
             assert math.isclose(cost / 300, metrics["resources"][model]["cost"], abs_tol=1e-10)
             assert math.isclose((inp + out) / 300, metrics["resources"][model]["tokens"], abs_tol=1e-8)
         by_source = {}
@@ -163,9 +182,6 @@ def build_doc() -> dict:
             group = [row for row in rows if categories[row["name"]] == SOURCE_CATEGORIES[key]]
             bp = sum(is_pass(row) for row in group)
             blo, bhi = wilson(bp, len(group))
-            metric_key = {"vsepr": "VSEPR", "np": "natural_product", "literature": "literature"}[key]
-            if model in release["models"]:
-                assert bp == metrics["sources"][metric_key]["passes"][model]
             by_source[key] = dict(label=meta["sources"][key]["label"], n=len(group), passed=bp,
                                   success_rate=round(100 * bp / len(group), 2),
                                   ci95=dict(low=round(blo, 2), high=round(bhi, 2)))
@@ -178,7 +194,7 @@ def build_doc() -> dict:
             release_date=mm.get("release_date"),
             display_release_date=display_date(mm["release_date"]) if mm.get("release_date") else None,
             n=300, passed=passed, verifier_error=errors, judgeable=300-errors,
-            verifier_version="moldraft.stereochemistry/v18",
+            verifier_version=verifier["schema"],
             success_rate=round(100 * passed / 300, 2), display_success_rate=f"{100 * passed / 300:.1f}%",
             ci95=dict(method="wilson", level=0.95, low=round(lo, 2), high=round(hi, 2),
                       half_width=round((hi-lo)/2, 2),
@@ -194,10 +210,11 @@ def build_doc() -> dict:
                         cache_hit_pct=100*cached/inp if inp else None,
                         per_task_mean=round((inp+out)/300),
                         per_task_median=round(statistics.median(token_rows))),
-            cost_usd=dict(total=cost, per_task_mean=cost/300,
-                          per_task_median=float(round(statistics.median(cost_rows), 4)),
+            cost_usd=dict(total=cost, per_task_mean=cost/300 if cost is not None else None,
+                          per_task_median=float(round(statistics.median(cost_rows), 4)) if cost_rows else None,
                           basis=cost_basis,
-                          per_case_rows_match_total=abs(float(round(sum(cost_rows), 2))-cost)<0.011),
+                          per_case_rows_match_total=(abs(float(round(sum(cost_rows), 2))-cost)<0.011
+                                                     if cost is not None else None)),
             sessions_without_usage=sum(int(row["input_tokens"]) == 0 for row in usage),
             by_source=by_source, notes=[],
         ))
@@ -207,11 +224,16 @@ def build_doc() -> dict:
         if entry["passed"] != previous:
             rank, previous = i, entry["passed"]
         entry["rank"] = rank
-    assert sum(entry["passed"] for entry in entries if entry["model_id"] in release["models"]) == release["total_main_passes"]
+    assert len(entries) == latest["leaderboard_models"]
+    assert sum(entry["passed"] for entry in entries) == sum(latest["models"][m]["passed"] for m in latest_models)
     sources = {key: dict(label=meta["sources"][key]["label"], short=meta["sources"][key]["short"],
                         n=sum(row["category"] == SOURCE_CATEGORIES[key] for row in index))
                for key in SOURCE_ORDER}
-    return dict(schema_version=1, release_version="v18", result_set=release["result_set"],
+    version = verifier["schema"].split("/")[-1]
+    return dict(schema_version=1, release_version=version, result_set=latest["result_set"],
+                publication_date=latest["published_date"], latest_attempts=latest["n_attempts"],
+                latest_passes=latest["n_pass"],
+                ablation_passed=latest["models"]["gpt-6.1-sol_png_bash"]["passed"],
                 generated_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                 site=meta["site"], benchmark=dict(meta["benchmark"], runs=len(entries)),
                 sources=sources,
@@ -221,7 +243,7 @@ def build_doc() -> dict:
 
 
 def atom_size_bins(cases, index, metrics):
-    """Aggregate total-atom bins and verify every count against manuscript analysis."""
+    """Use the manuscript's atom-count bins with the latest outcomes."""
     atoms = {row["id"]: int(row["total_atoms"]) for row in index}
     bins = []
     for label, expected in metrics["total_atoms"].items():
@@ -232,8 +254,6 @@ def atom_size_bins(cases, index, metrics):
         for model, rows in cases.items():
             group = [row for row in rows if row["name"] in members]
             passed = sum(is_pass(row) for row in group)
-            if model in expected["passes"]:
-                assert passed == expected["passes"][model]
             per_model[model] = dict(passed=passed, n=len(group), rate=round(100*passed/len(group),1))
             passed_all += passed
             total_all += len(group)
@@ -377,6 +397,9 @@ def render_page(doc: dict, template: Path | None = None, out: Path | None = None
         "__CANARY_GUID__": site["canary_guid"],
         "__N_MOLECULES__": str(doc["benchmark"]["n_molecules"]),
         "__N_MODELS__": str(doc["benchmark"]["runs"]),
+        "__LATEST_DATE__": display_date(doc["publication_date"]),
+        "__LATEST_ATTEMPTS__": f'{doc["latest_attempts"]:,}',
+        "__ABLATION_PASSED__": str(doc["ablation_passed"]),
     }
     for k, v in subs.items():
         # Text placeholders are HTML-escaped; the JSON payload is inserted verbatim.
@@ -446,19 +469,20 @@ def check_site() -> int:
         for e in doc["entries"]:
             if not (0 <= e["ci95"]["low"] <= e["success_rate"] <= e["ci95"]["high"] <= 100):
                 problems.append(f"{e['model_id']}: CI does not bracket the rate")
-        if doc.get("release_version") != "v18" or doc.get("benchmark", {}).get("version") != "v18":
-            problems.append("website release metadata must be v18")
-        if any(e.get("verifier_version") != "moldraft.stereochemistry/v18" or e["n"] != 300 for e in doc["entries"]):
-            problems.append("all model results must use the v18 verifier and denominator 300")
+        version = doc.get("benchmark", {}).get("verifier", {}).get("version", "")
+        if version.split("/")[-1] != doc.get("release_version") or doc["benchmark"]["version"] != doc.get("release_version"):
+            problems.append("website result version disagrees with its verifier")
+        if any(e.get("verifier_version") != version or e["n"] != 300 for e in doc["entries"]):
+            problems.append("all model results must use the same verifier and denominator 300")
         if {key: value["n"] for key, value in doc["sources"].items()} != {"vsepr": 59, "np": 70, "literature": 171}:
             problems.append("website source categories do not match v18")
         if len(doc["benchmark"]["verifier"]["gates"]) != 3 or doc["benchmark"]["verifier"].get("geometry_blind"):
-            problems.append("website must describe all three v18 checks")
+            problems.append("website must describe all three checks")
         if DATA_REPO:
             expected = build_doc()
             for key in ("source_files", "entries", "atom_bins", "benchmark"):
                 if doc.get(key) != expected[key]:
-                    problems.append(f"leaderboard {key} differs from the current v18 records")
+                    problems.append(f"leaderboard {key} differs from the latest complete results")
         if "charts" in doc and index.exists():
             problems += charts.check_charts(index.read_text(), doc["charts"])
             for variant in doc["charts"]:

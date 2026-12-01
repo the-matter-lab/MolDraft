@@ -333,8 +333,8 @@
       var exceptions = entries.filter(function (e) { return str(e.effort) && e.effort !== common; }).map(function (e) {
         return (str(e.display_name) || str(e.model_id) || DASH) + ' (' + e.effort + ')';
       });
-      sentences.push(['Reasoning effort is ' + common + ' for every model' +
-        (exceptions.length ? ' except ' + joinList(exceptions).join('') : '') + '.']);
+      sentences.push(['Most recorded runs used ' + common + ' reasoning effort' +
+        (exceptions.length ? '. Other recorded settings: ' + joinList(exceptions).join('') : '') + '.']);
     }
 
     var dates = entries.map(function (e) { return str(e.date); }).filter(function (d) { return fmtDate(d, true); }).sort();

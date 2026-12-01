@@ -151,3 +151,44 @@ for name, digest in load("analysis/ablation_metrics.json")["inputs_sha256"].item
 
 print("MolDraft integrity passed: file hashes; 300 drawing/reference pairs; 2,700 main and 300 ablation verdicts; "
       "all summaries and answer indices; consistent verifier and result-set identifiers.")
+
+pointer = release["latest_results"]
+latest = load(pointer["manifest"])
+assert latest["result_set"] == pointer["result_set"]
+assert latest["verifier"]["schema"] == "moldraft.stereochemistry/v20"
+assert latest["n_molecules"] == len(names) == 300
+assert len(latest["models"]) == latest["leaderboard_models"] + latest["ablation_configurations"] == 13
+assert latest["n_attempts"] == 3900
+assert checksums["results/latest/" + latest["verifier_source"]["path"]] == latest["verifier_source"]["sha256"]
+data_by_model = {}
+reference_hash = {r["id"]: checksums["data/" + r["reference"]] for r in index}
+for name, entry in latest["reference_overrides"].items():
+    assert name in reference_hash
+    assert checksums["results/latest/" + entry["path"]] == entry["sha256"]
+    reference_hash[name] = entry["sha256"]
+summary_latest = {r["model"]: r for r in table("results/latest/summary.csv")}
+assert len(summary_latest) == len(latest["models"])
+for model, summary in latest["models"].items():
+    payload = load(f"results/latest/{model}/verification.json")
+    rows = payload["rows"]
+    assert len(rows) == 300 and {r["name"] for r in rows} == names
+    assert payload["result_set"] == latest["result_set"]
+    assert payload["verifier"] == latest["verifier"]
+    assert sum(passed(r) for r in rows) == payload["n_pass"] == summary["passed"]
+    assert int(summary_latest[model]["passed"]) == summary["passed"]
+    assert int(summary_latest[model]["attempts"]) == 300
+    assert all(r["model"] == model and r["verifier_version"] == latest["verifier"]["schema"] for r in rows)
+    assert all(passed(r) == (r["flag"] == "ok") for r in rows)
+    assert all(r["reference_sha256"] == reference_hash[r["name"]] for r in rows)
+    data_by_model.update({(model, r["name"]): r for r in rows})
+latest_flat = table("results/latest/per_case.csv")
+assert len(latest_flat) == len(data_by_model) == latest["n_attempts"]
+assert len({(r["model"], r["name"]) for r in latest_flat}) == latest["n_attempts"]
+for r in latest_flat:
+    current = data_by_model[r["model"], r["name"]]
+    assert r["flag"] == current["flag"]
+    assert (r["overall_pass"] == "True") == passed(current)
+    assert r["reference_sha256"] == current["reference_sha256"]
+    assert r["answer_sha256"] == (current["answer_sha256"] or "")
+assert sum(passed(r) for r in data_by_model.values()) == latest["n_pass"]
+print("Latest complete results integrity passed: 3,900 verdicts, 12 models, one ablation, and matching reference hashes.")

@@ -156,6 +156,12 @@ __CHARTS_HTML__
     <h2 id="about-heading" class="sr-only">About the benchmark</h2>
     <noscript><p>Enable JavaScript to see the dataset, verifier and setup details.</p></noscript>
 
+    <h3>Latest complete results</h3>
+    <p>__LATEST_DATE__ · __N_MODELS__ models plus the two-tool ablation · __LATEST_ATTEMPTS__ attempts.
+      GPT-6.1 Sol with PNG and Bash resolved __ABLATION_PASSED__ of __N_MOLECULES__ molecules.
+      <a href="__GITHUB_URL__/blob/main/results/latest/summary.csv">Download all scores</a> or
+      <a href="__GITHUB_URL__/blob/main/results/latest/per_case.csv">view results by molecule</a>.</p>
+
     <h3>Task</h3>
     <p data-fill="task"></p>
     <p>Recorded task prompt (the image path is supplied for each task):</p>
@@ -167,7 +173,7 @@ __CHARTS_HTML__
     <p>The dataset, submitted structures, session records, and detailed results are available in the <a href="__GITHUB_URL__">MolDraft data repository</a>.</p>
 
     <h3>Verification</h3>
-    <p>The <a href="__GITHUB_URL__/blob/main/benchmark/VERIFICATION.md">MolDraft verifier</a> evaluates each <code>answer.xyz</code> file using three checks.</p>
+    <p>The <a href="__GITHUB_URL__/blob/main/results/latest/manifest.json">MolDraft verifier</a> evaluates each <code>answer.xyz</code> file using three checks.</p>
     <ol data-fill="gates"></ol>
     <p>A molecule counts as resolved only when all applicable checks pass. Timeouts, missing required atom mappings, and failed xTB calculations count as failures in the full denominator.</p>
 
