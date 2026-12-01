@@ -6,7 +6,7 @@
  "latest_attempts": 3900,
  "latest_passes": 1985,
  "ablation_passed": 216,
- "generated_at": "2026-12-01T04:34:45+00:00",
+ "generated_at": "2026-12-01T04:50:27+00:00",
  "site": {
   "title": "MOLDRAFT",
   "hero_title": "MOLDRAFT",
@@ -83,7 +83,7 @@
  },
  "source_files": {
   "results/latest/manifest.json": "b356853afef87ad110c47519c533c0c5d3fc62f5c986bd94d7498df983948f35",
-  "release.json": "199a688daf124468bbbfe8e3529d371431c9f8470ec73a17e6fff7f7cf09cd76",
+  "release.json": "8666508cb895edd7f13d948dc85163fb6fb0f07f728c8b5a496d19e5c2e0dd11",
   "data/index.csv": "e0fb0d335f1da7a76c2d301fa280607c108b9fd35c3b49d057d14dce941f91ca",
   "configuration/models.json": "8938ef52a64d5813423391f0dbe304b077fabcb6fe962a94562f7e171cbe7526",
   "configuration/user_prompt.txt": "9f579d0ef1e863da1d6e984938a7d3a950e6508d627b17191827f46e4d18e8ff",

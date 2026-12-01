@@ -93,7 +93,6 @@
   "latest_results": {
     "manifest": "results/latest/manifest.json",
     "result_set": "moldraft.latest/v20-20261130",
-    "summary": "results/latest/summary.csv",
     "per_case": "results/latest/per_case.csv"
   }
 }

@@ -25,7 +25,7 @@ The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated
 | --- | --- |
 | Dataset index | [data/index.csv](data/index.csv), with category, atom counts, and paths for each pair |
 | Benchmark inputs and references | [2D drawings](data/png) and [reference XYZ structures](data/xyz) |
-| Latest complete results | [All model and ablation scores](results/latest/summary.csv), [3,900 per-molecule results](results/latest/per_case.csv), and [release manifest](results/latest/manifest.json) |
+| Latest complete results | [3,900 per-molecule results](results/latest/per_case.csv) and [release manifest](results/latest/manifest.json) |
 | Manuscript answers, sessions, and verdicts | [Answer index](results/final_results/answer_index.csv), [per-model records](results/final_results), and [combined verdicts](results/final_results/verification_2700.json) |
 | Manuscript tool ablation | [Two-tool records](results/two_tool_ablation), [four-tool GPT-6.1 Sol baseline](results/final_results/gpt-6.1-sol), and [per-molecule comparison](results/two_tool_ablation/eval/comparison.csv) |
 | Prompts and model settings | [Main run settings](configuration) and [ablation run configuration](results/two_tool_ablation/eval/run_config.json) |
