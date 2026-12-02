@@ -59,7 +59,7 @@ def verdict(flag, *, error=None, verifier_error=False):
 
 
 def verify_child(reference, prediction, work, threads, timeout):
-    from mappa.chemistry_computations.xtb import run_xtb
+    from mappa.mappa_core.utils.io.xtb import run_xtb
 
     try:
         reference_text = reference.read_text()
@@ -83,7 +83,11 @@ def verify_child(reference, prediction, work, threads, timeout):
     except Exception as exc:
         return verdict("pred_xtb_failed", error=str(exc), verifier_error=True)
     try:
-        result = verify_arrays(*ref_data, *pred_data, wall_time_seconds=timeout)
+        data = Path(__file__).resolve().parents[1] / "data"
+        annotations = json.loads((data / "stereo_constraints.json").read_text())
+        constraints = next((rules for name, rules in annotations.items()
+                            if digest(data / "xyz" / (name + ".xyz")) == digest(reference)), None)
+        result = verify_arrays(*ref_data, *pred_data, annotations=constraints, wall_time_seconds=timeout)
     except VerificationUnresolved as exc:
         result = verdict("verification_unresolved", error=str(exc), verifier_error=True)
         result.update(getattr(exc, "verification_record", {}))

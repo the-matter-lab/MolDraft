@@ -1,5 +1,8 @@
-numpy
-networkx
-ase
-pynauty
-mappa[postprocessing] @ git+https://github.com/yunhzou/MAPPA-AAM.git@2f9762e1e09801e619cfd537abf3798ae8b0f3de
+numpy>=1.23
+networkx>=2.8
+ase>=3.22
+pynauty>=2.8
+sympy>=1.10
+python-dotenv>=1.0
+tqdm>=4.60
+mappa @ git+https://github.com/yunhzou/MAPPA-AAM.git@f7196c0baf2e6e151f64bd8aa79025217e350009

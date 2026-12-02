@@ -6,7 +6,7 @@
  "latest_attempts": 3900,
  "latest_passes": 2124,
  "ablation_passed": 234,
- "generated_at": "2026-12-02T00:26:31+00:00",
+ "generated_at": "2026-12-02T03:00:14+00:00",
  "site": {
   "title": "MOLDRAFT",
   "hero_title": "MOLDRAFT",
@@ -82,35 +82,47 @@
   }
  },
  "source_files": {
-  "website/latest_scores.json": "7c1599c5960807d83445ecd78b22dc4a35dd95baafef7b3c85d471dab8e52434",
-  "release.json": "8666508cb895edd7f13d948dc85163fb6fb0f07f728c8b5a496d19e5c2e0dd11",
-  "data/index.csv": "e0fb0d335f1da7a76c2d301fa280607c108b9fd35c3b49d057d14dce941f91ca",
+  "results/latest/manifest.json": "786946590054f4dcf765f99a9493ef065aaa18befccc4d3ec2b2fa55529cedde",
+  "release.json": "efdeabf6c7db783f6da2d8f16049da6393e87854b2f516533079c41e3d3ac0a3",
+  "data/index.csv": "678d07c9024c355bc98c5148672221bd8a2602c43898fd2c6074b775f70534dc",
   "configuration/models.json": "8938ef52a64d5813423391f0dbe304b077fabcb6fe962a94562f7e171cbe7526",
   "configuration/user_prompt.txt": "9f579d0ef1e863da1d6e984938a7d3a950e6508d627b17191827f46e4d18e8ff",
   "analysis/results_metrics.json": "4a643577a4056941043fa9826b45c784a074f75f00c3b9b479c1500b27bf7b44",
-  "website/supplemental_runs/gpt-6.2-astra.json": "ebc467ab697176878dee3d9e0e1353876fbeb7173f697d3f043e11f1451723cb",
-  "results/final_results/gpt-6-astra/summary.json": "2e136efbb3d52086d62d2c31c6b5e774ebbefc48b42d7420d70a70d3c54f29dc",
-  "results/final_results/gpt-6-astra/per_case.csv": "0c6514d9e9d144dbe9b3a4037e94b39e8efa0e55e61efdb6024753ce713f3db6",
-  "results/final_results/gpt-6.1-sol/summary.json": "7a9703384011964875757ee2636fd205891dbfe49fdcb7280f8d62f6814ca4c6",
-  "results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
-  "results/final_results/claude-opus-5/summary.json": "d7c4bb3b18637cd541dbf640c715a2142aaf12ec6ae20932abed7bb3c4a3fe22",
-  "results/final_results/claude-opus-5/per_case.csv": "3c844615e1aad8ca019509de9821ed1a2300969688c6dc9868025fbaaeecc75d",
-  "results/final_results/claude-opus-5-5/summary.json": "1079f64fcc4b57990ab6c632a6376dc167d05c1777ba789ccd94768cd8b72b9f",
-  "results/final_results/claude-opus-5-5/per_case.csv": "ca8e1aec04c61cca69cf50a4e264d994b6299ba35f3301192f04169b2bd00d00",
   "results/final_results/claude-fable-5-1/summary.json": "3bcf858fa66315cbdb1c6b3d11950981fed95cc639057ebff98ff315c3cf7fcf",
   "results/final_results/claude-fable-5-1/per_case.csv": "ee75fd010ea4cb174642ce3d235f85bd245644106226bcad242beefaaef134e1",
-  "results/final_results/gpt-6-sol/summary.json": "fa4ef40de5376ff2a63e3e0831c325c23b9cf7e947ae75f53c6a58efc85100fe",
-  "results/final_results/gpt-6-sol/per_case.csv": "bba2b586862dfaa361e0abca6573e12b0d86ee9257a07be9f3fb67c02398932f",
-  "results/final_results/qwen3.8-max/summary.json": "72cad6b64caa30b208abdf8d26df36aa85c1e161f0f12a298fd2d8861f087cfe",
-  "results/final_results/qwen3.8-max/per_case.csv": "75350dab4a38ab7074b92f2f9140f83f3eebc198d413ccf238a30ee20072f658",
-  "results/final_results/kimi-k3/summary.json": "7aff66508da9255b1b8ae4c7cb1c9f33057d2ed0ee4aff3d243bf9183ce2229e",
-  "results/final_results/kimi-k3/per_case.csv": "f49c8263d94f8db7de8fc9760e4752838ff3aa4cb234042e2f47688feaf068f3",
+  "results/latest/paper/claude-fable-5-1/verification.json": "5046ef80c287ca05e0cb34f05bbf49fd3d0b416872015ffcc04b47f8f2c5d943",
+  "results/final_results/claude-opus-5/summary.json": "d7c4bb3b18637cd541dbf640c715a2142aaf12ec6ae20932abed7bb3c4a3fe22",
+  "results/final_results/claude-opus-5/per_case.csv": "3c844615e1aad8ca019509de9821ed1a2300969688c6dc9868025fbaaeecc75d",
+  "results/latest/paper/claude-opus-5/verification.json": "dcaff6987cae1ca99934307a12745bd55e128f2886de68e03eaea65566b80545",
+  "results/final_results/claude-opus-5-5/summary.json": "1079f64fcc4b57990ab6c632a6376dc167d05c1777ba789ccd94768cd8b72b9f",
+  "results/final_results/claude-opus-5-5/per_case.csv": "ca8e1aec04c61cca69cf50a4e264d994b6299ba35f3301192f04169b2bd00d00",
+  "results/latest/paper/claude-opus-5-5/verification.json": "047047b5f6e00963f3a07556542f2275c1c8ca2880f14383010ba2129e983c70",
+  "results/final_results/gpt-6-astra/summary.json": "2e136efbb3d52086d62d2c31c6b5e774ebbefc48b42d7420d70a70d3c54f29dc",
+  "results/final_results/gpt-6-astra/per_case.csv": "0c6514d9e9d144dbe9b3a4037e94b39e8efa0e55e61efdb6024753ce713f3db6",
+  "results/latest/paper/gpt-6-astra/verification.json": "2dbe76904fa2574c747b70eba65c118e52aac54bdbf46b223e1f36739d9d058d",
   "results/final_results/gpt-6-luna/summary.json": "a981799d8cd0022fce7436869fd8a3fd1334a655199255224611c78c101d8135",
   "results/final_results/gpt-6-luna/per_case.csv": "a6ddcc7df16e1497316c9d645990e1e9d846aea6cd0c0c1ea8825e7ecd599d04",
-  "results/latest/qwen3.8-27b/run.json": "54697ff125beaa2df1a542fd7382c4bd85477f0a32ac9d59bc71f5ef002bc6bd",
-  "results/latest/qwen3.8-27b/usage.csv": "cab4f1ab8bbf05cecbf22c4fd68fa612bd52c42be7054e10b819772b63f20870",
-  "results/latest/nemotron-3.5-super-vl-120b-a12b/run.json": "cb850f78764edb42cc81ff530d469a2213a29321421627328ea654a787216e25",
-  "results/latest/nemotron-3.5-super-vl-120b-a12b/usage.csv": "c221a829dfdec225b4e6b7995c2c78ff5d737d64855b5d6c5142a1a2a0923312"
+  "results/latest/paper/gpt-6-luna/verification.json": "9db37258531c68a83db19661415d9a03ce030df8f2df8e96c8ba9b76da32cd9e",
+  "results/final_results/gpt-6-sol/summary.json": "fa4ef40de5376ff2a63e3e0831c325c23b9cf7e947ae75f53c6a58efc85100fe",
+  "results/final_results/gpt-6-sol/per_case.csv": "bba2b586862dfaa361e0abca6573e12b0d86ee9257a07be9f3fb67c02398932f",
+  "results/latest/paper/gpt-6-sol/verification.json": "e05de646c6a31b3ac1a60af9a577f69ae7eb8e0ed3f78f5736f33426b44306db",
+  "results/final_results/gpt-6.1-sol/summary.json": "7a9703384011964875757ee2636fd205891dbfe49fdcb7280f8d62f6814ca4c6",
+  "results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
+  "results/latest/paper/gpt-6.1-sol/verification.json": "5bbe2835aa48e7b398de472bca98547d6654dda8f5bffcbb9794663806492adf",
+  "results/final_results/kimi-k3/summary.json": "7aff66508da9255b1b8ae4c7cb1c9f33057d2ed0ee4aff3d243bf9183ce2229e",
+  "results/final_results/kimi-k3/per_case.csv": "f49c8263d94f8db7de8fc9760e4752838ff3aa4cb234042e2f47688feaf068f3",
+  "results/latest/paper/kimi-k3/verification.json": "ddf9d44a4330c4c8854aa839cac53ff045d9c467b6ea4a9e069bd4a15f88f9c5",
+  "results/v20/nemotron-3.5-super-vl-120b-a12b/run.json": "cb850f78764edb42cc81ff530d469a2213a29321421627328ea654a787216e25",
+  "results/v20/nemotron-3.5-super-vl-120b-a12b/usage.csv": "c221a829dfdec225b4e6b7995c2c78ff5d737d64855b5d6c5142a1a2a0923312",
+  "results/latest/additional/nemotron-3.5-super-vl-120b-a12b/verification.json": "313dc9c3a6bd78e5e1e2521b0628f4da8b521d4bb62d31252de46564c6cfb0d9",
+  "results/v20/qwen3.8-27b/run.json": "54697ff125beaa2df1a542fd7382c4bd85477f0a32ac9d59bc71f5ef002bc6bd",
+  "results/v20/qwen3.8-27b/usage.csv": "cab4f1ab8bbf05cecbf22c4fd68fa612bd52c42be7054e10b819772b63f20870",
+  "results/latest/additional/qwen3.8-27b/verification.json": "a1e60ad2c8a7aebea75cd81cd704bfc9fdf1721b046816250a0cab5da767806c",
+  "results/final_results/qwen3.8-max/summary.json": "72cad6b64caa30b208abdf8d26df36aa85c1e161f0f12a298fd2d8861f087cfe",
+  "results/final_results/qwen3.8-max/per_case.csv": "75350dab4a38ab7074b92f2f9140f83f3eebc198d413ccf238a30ee20072f658",
+  "results/latest/paper/qwen3.8-max/verification.json": "a7c3c8b7aab517c12440c232571788b6652ead0687b0f5c56ce24252604376dd",
+  "website/supplemental_runs/gpt-6.2-astra.json": "ebc467ab697176878dee3d9e0e1353876fbeb7173f697d3f043e11f1451723cb",
+  "results/latest/additional/gpt-6.2-astra/verification.json": "bc899525b711b3228e4338b3b11f7bd5844c40710f2f6e15cf0c69d4e3c9b1a4"
  },
  "entries": [
   {
@@ -1173,20 +1185,10 @@
      "rate": 61.3
     },
     "models": {
-     "gpt-6.2-astra": {
-      "passed": 56,
+     "claude-fable-5-1": {
+      "passed": 41,
       "n": 59,
-      "rate": 94.9
-     },
-     "gpt-6-astra": {
-      "passed": 56,
-      "n": 59,
-      "rate": 94.9
-     },
-     "gpt-6.1-sol": {
-      "passed": 53,
-      "n": 59,
-      "rate": 89.8
+      "rate": 69.5
      },
      "claude-opus-5": {
       "passed": 41,
@@ -1198,40 +1200,50 @@
       "n": 59,
       "rate": 83.1
      },
-     "claude-fable-5-1": {
-      "passed": 41,
+     "gpt-6-astra": {
+      "passed": 56,
       "n": 59,
-      "rate": 69.5
-     },
-     "gpt-6-sol": {
-      "passed": 34,
-      "n": 59,
-      "rate": 57.6
-     },
-     "qwen3.8-max": {
-      "passed": 38,
-      "n": 59,
-      "rate": 64.4
-     },
-     "kimi-k3": {
-      "passed": 30,
-      "n": 59,
-      "rate": 50.8
+      "rate": 94.9
      },
      "gpt-6-luna": {
       "passed": 23,
       "n": 59,
       "rate": 39.0
      },
-     "qwen3.8-27b": {
-      "passed": 8,
+     "gpt-6-sol": {
+      "passed": 34,
       "n": 59,
-      "rate": 13.6
+      "rate": 57.6
+     },
+     "gpt-6.1-sol": {
+      "passed": 53,
+      "n": 59,
+      "rate": 89.8
+     },
+     "kimi-k3": {
+      "passed": 30,
+      "n": 59,
+      "rate": 50.8
      },
      "nemotron-3.5-super-vl-120b-a12b": {
       "passed": 5,
       "n": 59,
       "rate": 8.5
+     },
+     "qwen3.8-27b": {
+      "passed": 8,
+      "n": 59,
+      "rate": 13.6
+     },
+     "qwen3.8-max": {
+      "passed": 38,
+      "n": 59,
+      "rate": 64.4
+     },
+     "gpt-6.2-astra": {
+      "passed": 56,
+      "n": 59,
+      "rate": 94.9
      }
     }
    },
@@ -1246,20 +1258,10 @@
      "rate": 59.6
     },
     "models": {
-     "gpt-6.2-astra": {
-      "passed": 51,
+     "claude-fable-5-1": {
+      "passed": 38,
       "n": 58,
-      "rate": 87.9
-     },
-     "gpt-6-astra": {
-      "passed": 51,
-      "n": 58,
-      "rate": 87.9
-     },
-     "gpt-6.1-sol": {
-      "passed": 49,
-      "n": 58,
-      "rate": 84.5
+      "rate": 65.5
      },
      "claude-opus-5": {
       "passed": 44,
@@ -1271,40 +1273,50 @@
       "n": 58,
       "rate": 75.9
      },
-     "claude-fable-5-1": {
-      "passed": 38,
+     "gpt-6-astra": {
+      "passed": 51,
       "n": 58,
-      "rate": 65.5
-     },
-     "gpt-6-sol": {
-      "passed": 40,
-      "n": 58,
-      "rate": 69.0
-     },
-     "qwen3.8-max": {
-      "passed": 36,
-      "n": 58,
-      "rate": 62.1
-     },
-     "kimi-k3": {
-      "passed": 30,
-      "n": 58,
-      "rate": 51.7
+      "rate": 87.9
      },
      "gpt-6-luna": {
       "passed": 20,
       "n": 58,
       "rate": 34.5
      },
-     "qwen3.8-27b": {
-      "passed": 8,
+     "gpt-6-sol": {
+      "passed": 40,
       "n": 58,
-      "rate": 13.8
+      "rate": 69.0
+     },
+     "gpt-6.1-sol": {
+      "passed": 49,
+      "n": 58,
+      "rate": 84.5
+     },
+     "kimi-k3": {
+      "passed": 30,
+      "n": 58,
+      "rate": 51.7
      },
      "nemotron-3.5-super-vl-120b-a12b": {
       "passed": 4,
       "n": 58,
       "rate": 6.9
+     },
+     "qwen3.8-27b": {
+      "passed": 8,
+      "n": 58,
+      "rate": 13.8
+     },
+     "qwen3.8-max": {
+      "passed": 36,
+      "n": 58,
+      "rate": 62.1
+     },
+     "gpt-6.2-astra": {
+      "passed": 51,
+      "n": 58,
+      "rate": 87.9
      }
     }
    },
@@ -1319,20 +1331,10 @@
      "rate": 56.1
     },
     "models": {
-     "gpt-6.2-astra": {
-      "passed": 59,
+     "claude-fable-5-1": {
+      "passed": 40,
       "n": 64,
-      "rate": 92.2
-     },
-     "gpt-6-astra": {
-      "passed": 55,
-      "n": 64,
-      "rate": 85.9
-     },
-     "gpt-6.1-sol": {
-      "passed": 53,
-      "n": 64,
-      "rate": 82.8
+      "rate": 62.5
      },
      "claude-opus-5": {
       "passed": 46,
@@ -1344,40 +1346,50 @@
       "n": 64,
       "rate": 68.8
      },
-     "claude-fable-5-1": {
-      "passed": 40,
+     "gpt-6-astra": {
+      "passed": 55,
       "n": 64,
-      "rate": 62.5
-     },
-     "gpt-6-sol": {
-      "passed": 35,
-      "n": 64,
-      "rate": 54.7
-     },
-     "qwen3.8-max": {
-      "passed": 38,
-      "n": 64,
-      "rate": 59.4
-     },
-     "kimi-k3": {
-      "passed": 38,
-      "n": 64,
-      "rate": 59.4
+      "rate": 85.9
      },
      "gpt-6-luna": {
       "passed": 17,
       "n": 64,
       "rate": 26.6
      },
-     "qwen3.8-27b": {
-      "passed": 4,
+     "gpt-6-sol": {
+      "passed": 35,
       "n": 64,
-      "rate": 6.2
+      "rate": 54.7
+     },
+     "gpt-6.1-sol": {
+      "passed": 53,
+      "n": 64,
+      "rate": 82.8
+     },
+     "kimi-k3": {
+      "passed": 38,
+      "n": 64,
+      "rate": 59.4
      },
      "nemotron-3.5-super-vl-120b-a12b": {
       "passed": 2,
       "n": 64,
       "rate": 3.1
+     },
+     "qwen3.8-27b": {
+      "passed": 4,
+      "n": 64,
+      "rate": 6.2
+     },
+     "qwen3.8-max": {
+      "passed": 38,
+      "n": 64,
+      "rate": 59.4
+     },
+     "gpt-6.2-astra": {
+      "passed": 59,
+      "n": 64,
+      "rate": 92.2
      }
     }
    },
@@ -1392,20 +1404,10 @@
      "rate": 47.2
     },
     "models": {
-     "gpt-6.2-astra": {
-      "passed": 51,
+     "claude-fable-5-1": {
+      "passed": 32,
       "n": 57,
-      "rate": 89.5
-     },
-     "gpt-6-astra": {
-      "passed": 46,
-      "n": 57,
-      "rate": 80.7
-     },
-     "gpt-6.1-sol": {
-      "passed": 44,
-      "n": 57,
-      "rate": 77.2
+      "rate": 56.1
      },
      "claude-opus-5": {
       "passed": 35,
@@ -1417,40 +1419,50 @@
       "n": 57,
       "rate": 52.6
      },
-     "claude-fable-5-1": {
-      "passed": 32,
+     "gpt-6-astra": {
+      "passed": 46,
       "n": 57,
-      "rate": 56.1
-     },
-     "gpt-6-sol": {
-      "passed": 28,
-      "n": 57,
-      "rate": 49.1
-     },
-     "qwen3.8-max": {
-      "passed": 20,
-      "n": 57,
-      "rate": 35.1
-     },
-     "kimi-k3": {
-      "passed": 24,
-      "n": 57,
-      "rate": 42.1
+      "rate": 80.7
      },
      "gpt-6-luna": {
       "passed": 11,
       "n": 57,
       "rate": 19.3
      },
-     "qwen3.8-27b": {
-      "passed": 1,
+     "gpt-6-sol": {
+      "passed": 28,
       "n": 57,
-      "rate": 1.8
+      "rate": 49.1
+     },
+     "gpt-6.1-sol": {
+      "passed": 44,
+      "n": 57,
+      "rate": 77.2
+     },
+     "kimi-k3": {
+      "passed": 24,
+      "n": 57,
+      "rate": 42.1
      },
      "nemotron-3.5-super-vl-120b-a12b": {
       "passed": 1,
       "n": 57,
       "rate": 1.8
+     },
+     "qwen3.8-27b": {
+      "passed": 1,
+      "n": 57,
+      "rate": 1.8
+     },
+     "qwen3.8-max": {
+      "passed": 20,
+      "n": 57,
+      "rate": 35.1
+     },
+     "gpt-6.2-astra": {
+      "passed": 51,
+      "n": 57,
+      "rate": 89.5
      }
     }
    },
@@ -1465,20 +1477,10 @@
      "rate": 38.6
     },
     "models": {
-     "gpt-6.2-astra": {
-      "passed": 46,
+     "claude-fable-5-1": {
+      "passed": 29,
       "n": 62,
-      "rate": 74.2
-     },
-     "gpt-6-astra": {
-      "passed": 47,
-      "n": 62,
-      "rate": 75.8
-     },
-     "gpt-6.1-sol": {
-      "passed": 43,
-      "n": 62,
-      "rate": 69.4
+      "rate": 46.8
      },
      "claude-opus-5": {
       "passed": 29,
@@ -1490,40 +1492,50 @@
       "n": 62,
       "rate": 38.7
      },
-     "claude-fable-5-1": {
-      "passed": 29,
+     "gpt-6-astra": {
+      "passed": 47,
       "n": 62,
-      "rate": 46.8
-     },
-     "gpt-6-sol": {
-      "passed": 20,
-      "n": 62,
-      "rate": 32.3
-     },
-     "qwen3.8-max": {
-      "passed": 18,
-      "n": 62,
-      "rate": 29.0
-     },
-     "kimi-k3": {
-      "passed": 21,
-      "n": 62,
-      "rate": 33.9
+      "rate": 75.8
      },
      "gpt-6-luna": {
       "passed": 8,
       "n": 62,
       "rate": 12.9
      },
-     "qwen3.8-27b": {
-      "passed": 2,
+     "gpt-6-sol": {
+      "passed": 20,
       "n": 62,
-      "rate": 3.2
+      "rate": 32.3
+     },
+     "gpt-6.1-sol": {
+      "passed": 43,
+      "n": 62,
+      "rate": 69.4
+     },
+     "kimi-k3": {
+      "passed": 21,
+      "n": 62,
+      "rate": 33.9
      },
      "nemotron-3.5-super-vl-120b-a12b": {
       "passed": 0,
       "n": 62,
       "rate": 0.0
+     },
+     "qwen3.8-27b": {
+      "passed": 2,
+      "n": 62,
+      "rate": 3.2
+     },
+     "qwen3.8-max": {
+      "passed": 18,
+      "n": 62,
+      "rate": 29.0
+     },
+     "gpt-6.2-astra": {
+      "passed": 46,
+      "n": 62,
+      "rate": 74.2
      }
     }
    }

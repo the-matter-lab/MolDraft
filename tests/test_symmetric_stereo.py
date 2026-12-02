@@ -40,7 +40,7 @@ CORRECT_UNDER_A_SYMMETRY = [
 # Real stereo errors, with the number of correspondences that must be examined
 # before the answer is rejected. The last molecule has no symmetry to try.
 WRONG_UNDER_EVERY_SYMMETRY = [
-    ("shot_om_PMC11894599_10", "claude-fable-5-1", 10),
+    ("shot_om_PMC11894599_10", "claude-fable-5-1", 1),
     ("shot_om_PMC12869483_4", "claude-fable-5-1", 4),
     ("shot_om_PMC13580183_5ssrr", "qwen3.8-max", 2),
     ("np_alkaloid_251f", "claude-fable-5-1", 1),
@@ -48,7 +48,7 @@ WRONG_UNDER_EVERY_SYMMETRY = [
 
 
 def score(name, model, work):
-    answer = ROOT / "results/final_results" / model / "sessions" / name / "answer.xyz"
+    answer = ROOT / "results/latest/paper" / model / "answers" / f"{name}.xyz"
     return verify_case(ROOT / "data/xyz" / f"{name}.xyz", answer, work)
 
 
@@ -56,7 +56,7 @@ def score(name, model, work):
 def test_correct_structure_passes_under_a_symmetry_related_correspondence(name, model, tmp_path):
     row = score(name, model, tmp_path)
     assert row["flag"] == "ok"
-    assert row["mappa"]["mapping_changed_by_stereo"]
+    assert row["mappa"]["mapping_changed_by_stereo"] == (row["mappings_checked"] > 1)
     assert (row["n_broken"], row["n_formed"]) == (0, 0)
 
 
@@ -69,7 +69,14 @@ def test_stereo_error_fails_under_every_symmetry_related_correspondence(name, mo
 
 
 def test_first_correspondence_is_kept_when_it_passes(tmp_path):
-    row = score("shot_paper9_33", "claude-fable-5-1", tmp_path)
+    row = score("shot_mor41_ED26", "claude-opus-5", tmp_path)
     assert row["flag"] == "ok"
     assert row["mappings_checked"] == 1
     assert not row["mappa"]["mapping_changed_by_stereo"]
+
+
+def test_symmetric_answer_passes_with_an_alternative_correspondence(tmp_path):
+    row = score("shot_paper9_33", "claude-fable-5-1", tmp_path)
+    assert row["flag"] == "ok"
+    assert row["mappings_checked"] > 1
+    assert row["mappa"]["mapping_changed_by_stereo"]

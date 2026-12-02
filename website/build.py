@@ -67,7 +67,7 @@ def as_bool(s: str) -> bool:
 def load_inputs():
     if DATA_REPO is None:
         raise SystemExit("Pass --data-repo pointing to the public MolDraft v18 data checkout.")
-    release = json.loads((DATA_REPO / "release.json").read_text())
+    release = json.loads((DATA_REPO / "results/final_results/release-v18.json").read_text())
     if release.get("version") != "v18" or release.get("current_verifier_version") != "moldraft.stereochemistry/v18":
         raise SystemExit("The website requires the v18 data release and verifier.")
     with (DATA_REPO / "data/index.csv").open(newline="") as handle:
@@ -157,7 +157,7 @@ def build_doc() -> dict:
             source_paths.extend(str((folder / name).relative_to(DATA_REPO))
                                 for name in ("summary.json", "per_case.csv"))
         else:
-            folder = DATA_REPO / LATEST / model
+            folder = DATA_REPO / "results/v20" / model
             run = json.loads((folder / "run.json").read_text())
             with (folder / "usage.csv").open(newline="") as handle:
                 usage = list(csv.DictReader(handle))
@@ -169,7 +169,7 @@ def build_doc() -> dict:
         assert len(usage) == len(index) and {row["name"] for row in usage} == set(categories)
         score = latest["models"][model]
         if site_scores is None:
-            score_file = DATA_REPO / LATEST / model / "verification.json"
+            score_file = DATA_REPO / score["path"]
             verification = json.loads(score_file.read_text())
             source_paths.append(str(score_file.relative_to(DATA_REPO)))
             rows = verification["rows"]

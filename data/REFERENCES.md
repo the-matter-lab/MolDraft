@@ -1,6 +1,6 @@
 # References — 300-molecule dataset
 
-The [dataset index](index.csv) lists all 300 molecules. The [provenance table](references.tsv) records the sources of each 2D drawing and 3D reference, its database identifier, and the corresponding reference numbers from this bibliography.
+Every entry in `manifest.tsv` traces to the sources below. `references.tsv` (same folder) gives, for each of the 300 molecules, where its 3D coordinates came from, its database identifier, and the reference numbers used here; this file is the numbered list.
 
 ## Where each part of the set comes from
 
@@ -9,7 +9,7 @@ The [dataset index](index.csv) lists all 300 molecules. The [provenance table](r
 | VSEPR, organic (tier A) | 1 | PubChem 3D conformer [1] | drawn from the xyz | [1] |
 | VSEPR, main group from COD (15 tier B + 2 tier-C trigonal pyramidal: Tl, In) | 17 | molecule or fragment cut from a COD crystal structure [3], [4] | drawn from the xyz | [3], [4]; primary papers [50–63] |
 | VSEPR, transition metal (tier C) | 41 | tmQM geometry of a CSD entry [6], [5] | drawn from the xyz | [6], [5]; primary papers [64–104] |
-| natural products | 70 | PubChem 3D conformer (61) or PubChemQC-PM6 conformer (9) [1], [2] | SynArchive target drawing [7] | [1], [2], [7] |
+| natural products | 70 | PubChem 3D conformer (61) or PubChemQC-PM6 conformer (8), or wwPDB CLA (1) [1], [2] | SynArchive target drawing [7] | [1], [2], [7] |
 | paper (SI coordinates) | 12 | SI of the cited paper | drawn from the xyz | ME_12 [10] ×5, ME_14 [11] ×7 |
 | screenshot (published figure) | 58 | SI / data set of the cited paper | crop of the published figure | ME_03 [8] ×10, ME_09 [9] ×10, ME_19 [12] ×2, DU8 [13] ×5, MOR41 [14] ×9, ROST61 [15] ×22 |
 | screenshot, organometallic (published figure) | 101 | SI of the cited paper | crop of the published figure, curated in organometallic_xyz2d | 31 papers [17–47] |
@@ -99,7 +99,7 @@ Descriptors (`descriptors.tsv`): spacial score [48], computed with RDKit [49].
 66. Di Santo, A.; Pérez, H.; Echeverría, G. A.; Piro, O. E.; Iglesias, R. A.; Carbonio, R. E.; Ben Altabef, A.; Gil, D. M. Exploring weak intermolecular interactions in thiocyanate-bonded Zn(ii) and Cd(ii) complexes with methylimidazole: crystal structures, Hirshfeld surface analysis and luminescence properties. *RSC Adv.* **2018**, *8*, 23891–23902. https://doi.org/10.1039/c8ra04452j — CSD CICBIC
 67. Jones, D.; Roberts, A.; Cavell, K.; Keim, W.; Englert, U.; Skelton, B. W.; White, A. H. Synthesis of new adducts and co-ordination complexes of zirconium and titanium containing β-aminoketone ligands. Crystal structures of isostructural adducts MCl4·2PriHNCMeCHCMeO (M = Ti or Zr) and the complex [Zr(PhNCMeCHCMeO)2Cl2]. *J. Chem. Soc., Dalton Trans.* **1998**, 255–262. https://doi.org/10.1039/a707422k — CSD DAPQOA
 68. Shimada, S.; Tanaka, M.; Shiro, M. The First Silylpalladium(IV) Complex. *Angew. Chem. Int. Ed. Engl.* **1996**, *35*, 1856–1858. https://doi.org/10.1002/anie.199618561 — CSD NAHBAZ
-69. Hückstädt, H.; Homborg, H. Synthesis and Properties of trans-Bisnitro-phthalocyaninato(2-)iridate(III) and Pyridine-nitro-phthalocyaninato(2-)iridium(III); Crystal Structure of linear-Bis(triphenylphosphine)iminium trans-Bisnitro-phthalocyaninato(2-)iridate(III). *Z. Naturforsch., B: Chem. Sci.* **1997**, *52*, 1003–1010. https://doi.org/10.1515/znb-1997-0822 — CSD RILVOX
+69. Hückstädt, H.; Homborg, H. *Z. Naturforsch., B: Chem. Sci.* **1997**, *52*, 1003. — CSD RILVOX
 70. Cybulski, M. K.; McKay, D.; Macgregor, S. A.; Mahon, M. F.; Whittlesey, M. K. Room Temperature Regioselective Catalytic Hydrodefluorination of Fluoroarenes with trans‐[Ru(NHC)4H2] through a Concerted Nucleophilic Ru−H Attack Pathway. *Angew. Chem., Int. Ed.* **2017**, *56*, 1515–1519. https://doi.org/10.1002/anie.201610820 — CSD SAHBIP
 71. Marchetti, F.; Pampaloni, G.; Zacchini, S. Complexes of Niobium(V) and Tantalum(V) Halides with Ligands that Contain N–C=O and P=O Functionalities: A Synthetic and Structural Study. *Eur. J. Inorg. Chem.* **2008**, *2008*, 453–462. https://doi.org/10.1002/ejic.200700911 — CSD SIVCAC
 72. Lu, W.; Barber, P. S.; Kelley, S. P.; Rogers, R. D. Coordination and extraction of mercury(ii) with an ionic liquid-based thione extractant. *Dalton Trans.* **2013**, *42*, 12908. https://doi.org/10.1039/c3dt50410g — CSD VEZXUV
@@ -214,7 +214,7 @@ Descriptors (`descriptors.tsv`): spacial score [48], computed with RDKit [49].
 | np_azadiradione | 12308714 | PubChem 3D conformer | https://synarchive.com/syn/318 |
 | np_caribenol_a | 23583031 | PubChem 3D conformer | https://synarchive.com/syn/146 |
 | np_carpanone | 131876914 | PubChem 3D conformer | https://synarchive.com/syn/54 |
-| np_chlorophyll_a | 12085802 | PubChemQC-PM6 conformer | https://synarchive.com/syn/24 |
+| np_chlorophyll_a | 12085802 | wwPDB CCD CLA ideal coordinates [105] | https://synarchive.com/syn/24 |
 | np_aspidospermidine | 6857472 | PubChem 3D conformer | https://synarchive.com/syn/301 |
 | np_asteltoxin | 6438150 | PubChem 3D conformer | https://synarchive.com/syn/142 |
 | np_daphnilactone_a | 101586923 | PubChem 3D conformer | https://synarchive.com/syn/173 |
@@ -256,7 +256,7 @@ Descriptors (`descriptors.tsv`): spacial score [48], computed with RDKit [49].
 | np_yohimbine | 8969 | PubChem 3D conformer | https://synarchive.com/syn/88 |
 | np_pentacycloanammoxic_acid | 9972184 | PubChemQC-PM6 conformer | https://synarchive.com/syn/30 |
 | np_laurenene | 91747181 | PubChem 3D conformer | https://synarchive.com/molecule/laurenene |
-| np_murrayazoline | 21770913 | PubChem 3D conformer | https://synarchive.com/syn/81 |
+| np_murrayazoline | 5319963 | PubChem 3D conformer of the depicted enantiomer | https://synarchive.com/syn/81 |
 | np_wodeshiol | 10927155 | PubChem 3D conformer | https://synarchive.com/syn/27 |
 | np_maoecrystal_v | 21575535 | PubChem 3D conformer | https://synarchive.com/syn/295 |
 | np_leuconoxine | 70698272 | PubChem 3D conformer | https://synarchive.com/syn/287 |
@@ -268,3 +268,18 @@ Descriptors (`descriptors.tsv`): spacial score [48], computed with RDKit [49].
 | np_morphine | 5288826 | PubChem 3D conformer | https://synarchive.com/molecule/morphine |
 | np_gymnomitrol | 14109432 | PubChem 3D conformer | https://synarchive.com/molecule/gymnomitrol |
 | np_tetrodotoxin | 11174599 | PubChem 3D conformer | https://synarchive.com/syn/35 |
+
+## Curated reference coordinates
+
+105. wwPDB Chemical Component Dictionary. [CLA (chlorophyll a)](https://www.rcsb.org/ligand/CLA).
+
+- `np_murrayazoline`. PubChem CID 5319963 3D conformer, atom order aligned by connectivity to the original XYZ. [Source](https://pubchem.ncbi.nlm.nih.gov/compound/5319963)
+- `shot_paper3_9`. Original SI coordinates reflected to match the benzylic wedge/dash stereochemistry of the 2D input. [Source](https://doi.org/10.1021/jacs.7b04973.s001)
+- `shot_paper3_24`. Original SI coordinates reflected to match the benzylic wedge/dash stereochemistry of the 2D input. [Source](https://doi.org/10.1021/jacs.7b04973.s001)
+- `shot_paper3_27`. Original SI coordinates reflected to match the benzylic wedge/dash stereochemistry of the 2D input. [Source](https://doi.org/10.1021/jacs.7b04973.s001)
+- `shot_rost61_m24`. GFN2-xTB-reoptimized drawing-matched coordination isomer derived from ROST61 m24, not the deposited ORCA coordinates. [Source](https://doi.org/10.1021/acs.jctc.1c00659)
+- `np_chlorophyll_a`. wwPDB Chemical Component Dictionary CLA ideal coordinates, chlorophyll a. [Source](https://www.rcsb.org/ligand/CLA)
+
+- `shot_om_PMC12326349_ii`. Drawing-derived restrained GFN2-xTB geometry with same-side C=N and axial nitrile; the author SI metal-bond topology is retained. Not the author-reported DFT minimum. [Authors’ supporting information and source scheme](https://doi.org/10.1021/acs.inorgchem.5c02296).
+
+- `shot_om_PMC11894599_9`. The reviewed enantiomer of SI 9 (VPC215_n) was generated by reflecting the original coordinates. The 2D crop does not explicitly specify the C43 configuration. [Source](https://doi.org/10.1021/acs.inorgchem.4c03214.s001)

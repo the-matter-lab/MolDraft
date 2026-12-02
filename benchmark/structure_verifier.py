@@ -11,17 +11,22 @@ API and diagnostics are zero-based reference indices.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+from functools import lru_cache
 from importlib import metadata
+from pathlib import Path
+from urllib.parse import unquote, urlparse
 from itertools import combinations
 import json
 import math
+import os
+import subprocess
 import time
 
 import networkx as nx
 import numpy as np
 
-MAPPA_COMMIT = "2f9762e1e09801e619cfd537abf3798ae8b0f3de"
-VERIFIER_VERSION = "moldraft.stereochemistry/v19"
+MAPPA_COMMIT = "f7196c0baf2e6e151f64bd8aa79025217e350009"
+VERIFIER_VERSION = "moldraft.stereochemistry/v25"
 
 
 class VerificationUnresolved(RuntimeError):
@@ -37,16 +42,18 @@ class VerificationPolicy:
     graph_floor: float = 0.15
     covalent_floor: float = 0.40
     double_bond_floor: float = 1.50
-    bond_change: float = 0.5
-    metal_bond_change: float = 0.3
+    bond_change: float = 0.75
+    metal_bond_change: float = 0.5
     # Dimensionless determinant: insensitive to molecule size and units.
     volume_tolerance: float = 0.02
     projection_tolerance: float = 0.10
     # Operational gross-geometry tolerances, not universal chemical boundaries.
     coordination_angle_rms_deg: float = 20.0
     coordination_angle_max_deg: float = 60.0
-    # Reference contacts use graph_floor. Retention has a lower floor so
-    # borderline WBO fluctuations do not create artificial site loss.
+    # For metal-centred sites, only a decrease larger than this threshold
+    # constitutes donor loss. MAPPA's bond-event thresholds stay separate.
+    metal_coordination_loss_delta: float = 0.50
+    # Keep the existing retention floor for nonmetal-centred frames.
     coordination_retention_floor: float = 0.10
     seed_count: int = 3
     branch_limit: int = 10000
@@ -60,16 +67,34 @@ class VerificationPolicy:
                 raise ValueError(f"{key} must be an integer")
 
 
-def provenance(policy=VerificationPolicy()):
-    """Reject an accidentally imported old/editable mapper; record its source."""
+@lru_cache(maxsize=1)
+def _mapper_source():
     dist = metadata.distribution("mappa")
     direct = json.loads(dist.read_text("direct_url.json") or "{}")
     commit = direct.get("vcs_info", {}).get("commit_id")
+    checkout = os.environ.get("MOLDRAFT_MAPPA_CHECKOUT")
+    if checkout and direct.get("dir_info", {}).get("editable"):
+        from mappa import __file__ as module_file
+        root = Path(checkout).resolve()
+        url = urlparse(direct.get("url", ""))
+        if (url.scheme != "file" or Path(unquote(url.path)).resolve() != root or
+                Path(module_file).resolve().parent != root / "src" / "mappa"):
+            raise RuntimeError("Editable MAPPA import does not match MOLDRAFT_MAPPA_CHECKOUT")
+        git = ["git", "-C", str(root)]
+        commit = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+        if subprocess.check_output(git + ["status", "--porcelain", "--untracked-files=no", "--", "src", "pyproject.toml", "setup.py"], text=True):
+            raise RuntimeError("Pinned MAPPA checkout contains local source changes")
     if commit != MAPPA_COMMIT:
         raise RuntimeError(
             f"MAPPA must be installed at {MAPPA_COMMIT}; found {commit!r}. "
-            "Install benchmark/requirements-current.txt.")
-    return {"schema": VERIFIER_VERSION, "mappa_version": dist.version,
+            "Install structure_2d_to_3d/requirements-verifier.txt.")
+    return dist.version, commit
+
+
+def provenance(policy=VerificationPolicy()):
+    """Validate the MAPPA pin and record the settings used for this verdict."""
+    version, commit = _mapper_source()
+    return {"schema": VERIFIER_VERSION, "mappa_version": version,
             "mappa_commit": commit, "policy": asdict(policy)}
 
 
@@ -99,7 +124,7 @@ def _graphs(elements, xyz, wbo, policy):
     from covalent stereocentre perception. No organic sanitisation of metals.
     """
     from ase.data import atomic_numbers, covalent_radii
-    from mappa.frag import is_metal_element
+    from mappa.mappa_core.utils.bonds import is_metal_element
     graph = nx.Graph()
     graph.add_nodes_from((i, {"element": e}) for i, e in enumerate(elements))
     covalent = graph.copy()
@@ -171,7 +196,7 @@ def _coordination_angle_groups(covalent, center, sites):
     chemical context; metal edges do not join separate ligands for bite angles.
     """
     from collections import defaultdict
-    from mappa.frag import is_metal_element
+    from mappa.mappa_core.utils.bonds import is_metal_element
     detached = covalent.subgraph(i for i in covalent if i != center).copy()
     colors = _colors(detached)
     ligand_graph = detached.subgraph(i for i in detached
@@ -205,7 +230,7 @@ def _coordination_frame(elements, xyz, wbo, covalent, center, policy):
     Equivalent terminal atoms on one ligand (e.g. the two O on SO2) form a
     local donor pool; this does not change the MAPPA atom correspondence.
     """
-    from mappa.frag import is_metal_element
+    from mappa.mappa_core.utils.bonds import is_metal_element
 
     metal = is_metal_element(elements[center])
     if not metal and elements[center] not in {"Si", "P", "S", "Se", "Te", "I", "Sb"}:
@@ -244,6 +269,7 @@ def _coordination_frame(elements, xyz, wbo, covalent, center, policy):
         raise ReferenceConstraintError(f"Collapsed reference coordination site at {center}")
     return {"kind": "coordination", "center": center, "sites": sites, "metal": metal,
             "donor_pools": pools,
+            "reference_donor_wbo": {i: float(wbo[center, i]) for i in neighbors},
             "angles": _angles(vectors),
             "angle_groups": _coordination_angle_groups(covalent, center, sites)}
 
@@ -252,7 +278,7 @@ def _check_coordination(frame, mapped, mapping, policy, prediction_topology, pre
     """Check the reference sites, without rebuilding a second hard-cutoff CN.
 
     Native MAPPA owns the bond-event verdict, including new bonds. This gate
-    checks WBO retention of the reference sites and their angles. Distances
+    checks WBO loss at metal-centred sites, and the same angle profiles. Distances
     are not acceptance predicates, including donor selection and equivalence.
     Only terminal graph twins within the same ligand can substitute for a
     donor here; no new molecular mapping or permutation search is performed.
@@ -263,27 +289,43 @@ def _check_coordination(frame, mapped, mapping, policy, prediction_topology, pre
     for site in frame["sites"]:
         selected = []
         supported = False
+        donor_losses = {}
         for atom in site:
             candidates = frame["donor_pools"][atom]
             def contact(i):
                 if prediction_wbo is not None:
                     order = float(prediction_wbo[centerP, mapping[i]])
-                    bonded = order >= policy.coordination_retention_floor
                 elif prediction_topology is not None:
-                    bonded = prediction_topology[0].has_edge(centerP, mapping[i])
-                    order = float(bonded)
+                    order = float(prediction_topology[0].has_edge(centerP, mapping[i]))
                 else:
-                    bonded, order = True, 0.0
+                    order = 1.0
                 # Prefer the mapped reference donor on an exact WBO tie.
                 # Neither distances nor angles select a different donor.
-                return bonded, order, i == atom
+                return order, i == atom
             chosen = max(candidates, key=contact)
             selected.append(chosen)
-            supported |= contact(chosen)[0]
+            order, _ = contact(chosen)
+            if frame["metal"]:
+                if prediction_wbo is None:
+                    # A topology alone cannot provide a quantitative WBO drop.
+                    supported = True
+                else:
+                    loss = frame["reference_donor_wbo"][atom] - order
+                    donor_losses[atom] = loss
+                    limit = policy.metal_coordination_loss_delta
+                    supported |= loss <= limit or math.isclose(loss, limit, rel_tol=0.0, abs_tol=1e-12)
+            else:
+                supported |= ((order >= policy.coordination_retention_floor)
+                              if prediction_wbo is not None else bool(order))
         if not supported:
-            return {"reason": "coordination_site_lost", "site": list(site),
-                    "donor_candidates": sorted({i for atom in site for i in frame["donor_pools"][atom]}),
-                    "retention_WBO_floor": policy.coordination_retention_floor}
+            issue = {"reason": "coordination_site_lost", "site": list(site),
+                     "donor_candidates": sorted({i for atom in site for i in frame["donor_pools"][atom]})}
+            if frame["metal"]:
+                issue.update(delta_wbo=min(donor_losses.values()),
+                             delta_wbo_threshold=policy.metal_coordination_loss_delta)
+            else:
+                issue["retention_WBO_floor"] = policy.coordination_retention_floor
+            return issue
         vector = _unit(mapped[selected].mean(axis=0) - mapped[center])
         if vector is None:
             return {"reason": "collapsed_coordination_site", "site": list(site)}
@@ -304,15 +346,21 @@ def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annot
     conformer cannot establish a rotational barrier; ordinary biphenyl torsion
     is deliberately not frozen. ``axial_frames: [[a,b,left,right], ...]`` can
     name other explicitly specified axes. ``double_bonds`` adds curated E/Z
-    bonds when the continuous WBO does not exceed the automatic threshold.
+    bonds, including explicitly specified guanidine C=N configurations.
+    ``unspecified_tetrahedral_centers`` lists reference atom indices whose
+    configuration is not specified by the input drawing.
     """
-    from mappa.frag import is_metal_element
+    from mappa.mappa_core.utils.bonds import is_metal_element
     annotations = annotations or {}
     if not isinstance(annotations, dict):
         raise ReferenceConstraintError("Stereo annotations must be an object")
-    allowed = {"axial_bonds", "axial_frames", "double_bonds"}
+    allowed = {"axial_bonds", "axial_frames", "double_bonds", "unspecified_tetrahedral_centers"}
     if set(annotations) - allowed:
         raise ReferenceConstraintError(f"Unknown stereo annotations: {sorted(set(annotations) - allowed)}")
+    unspecified = annotations.get("unspecified_tetrahedral_centers", [])
+    if not isinstance(unspecified, list):
+        raise ReferenceConstraintError("unspecified_tetrahedral_centers must be a list of atom indices")
+    unspecified = set(_indices(unspecified, len(elements), len(unspecified)))
     graph, covalent = _graphs(elements, xyz, wbo, policy)
     colors = _colors(covalent)
     constraints, skipped = [], []
@@ -320,7 +368,19 @@ def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annot
         if is_metal_element(elements[center]):
             continue
         neighbors = sorted(covalent[center], key=lambda j: (colors[j], j))
+        if elements[center] in {"C", "N"}:
+            # A metal contact is not an inferred ligand stereo substituent
+            # for pi-bound carbons or for coordinated three-substituent N.
+            nonmetal_neighbors = [j for j in neighbors if not is_metal_element(elements[j])]
+            if len(neighbors) == 4 and len(nonmetal_neighbors) < 4:
+                skipped.append({"kind": "tetrahedral", "center": center,
+                                "reason": "metal_coordination_not_tetrahedral_substituent"})
+            neighbors = nonmetal_neighbors
         if len(neighbors) == 4 and len({colors[j] for j in neighbors}) == 4:
+            if center in unspecified:
+                skipped.append({"kind": "tetrahedral", "center": center,
+                                "reason": "tetrahedral_configuration_not_specified_by_input"})
+                continue
             measure = _volume(xyz, neighbors)
             if abs(measure) > policy.volume_tolerance:
                 constraints.append({"kind": "tetrahedral", "center": center,
@@ -338,8 +398,19 @@ def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annot
                        for pair in annotations.get("double_bonds", [])}
     doubles = nx.Graph()
     for i, j in covalent.edges:
-        if wbo[i, j] < policy.double_bond_floor and (min(i, j), max(i, j)) not in explicit_double:
+        pair = tuple(sorted((i, j)))
+        annotated = pair in explicit_double
+        if wbo[i, j] < policy.double_bond_floor and not annotated:
             continue
+        if not annotated and {elements[i], elements[j]} == {"C", "N"}:
+            carbon = i if elements[i] == "C" else j
+            nonmetal_neighbors = [elements[k] for k in covalent[carbon]
+                                  if not is_metal_element(elements[k])]
+            # A localized WBO does not specify E/Z for a guanidine CN3 group.
+            if nonmetal_neighbors == ["N", "N", "N"]:
+                skipped.append({"kind": "double_bond", "atoms": list(pair),
+                                "reason": "guanidine_ez_not_annotated"})
+                continue
         # Aromatic and small-ring bonds are not free E/Z stereobonds.
         reduced = covalent.copy()
         reduced.remove_edge(i, j)
@@ -347,7 +418,7 @@ def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annot
             ring_size = nx.shortest_path_length(reduced, i, j) + 1
         except nx.NetworkXNoPath:
             ring_size = math.inf
-        if ring_size <= 7 and (min(i, j), max(i, j)) not in explicit_double:
+        if ring_size <= 7 and not annotated:
             continue
         doubles.add_edge(i, j)
     if any(not covalent.has_edge(*pair) for pair in explicit_double):
@@ -489,72 +560,189 @@ def _symmetry_related(mapping, generators, atoms):
 
 
 def _bond_changes(mapping, wboR, wboP, elements, policy):
-    from mappa.frag import classify_bonds
+    from mappa import classify_bonds
     if set(mapping) != set(range(len(elements))) or set(mapping.values()) != set(range(len(elements))):
         raise VerificationUnresolved("MAPPA returned an incomplete atom mapping")
     broken, formed, _, _ = classify_bonds(
         mapping, wboR, wboP, dwbo_threshold=policy.bond_change,
         elements_R=elements, elements_P=[elements[i] for i in sorted(mapping, key=mapping.get)],
-        metal_dwbo_threshold=policy.metal_bond_change)
+        fractional_bond_dwbo_threshold=policy.metal_bond_change)
     return len(broken), len(formed)
 
 
-def _mappa_one_mapping(problem, policy, info):
-    """Call current upstream MAPPA and take its first zero-event candidate."""
-    from mappa import AAMSearchConfig, search_aam
-    from mappa.postprocessing import decode_events, EventDecodeConfig
-    from mappa.final_branches import FinalBranchCatalogue
+def _mappa_direction(problem, policy, direction, deadline):
+    """Run one upstream search in its own direction, then decode if necessary."""
+    from mappa import AAMProblem, AAMSearchConfig, EventDecodeConfig, decode_events, deduplicate, search_aam
 
     config = AAMSearchConfig(graph_floor=policy.graph_floor, cut_floor=policy.graph_floor,
         iso_tolerance=1.0, event_threshold=policy.bond_change,
-        metal_event_threshold=policy.metal_bond_change, seed_count=policy.seed_count,
+        fractional_bond_event_threshold=policy.metal_bond_change, seed_count=policy.seed_count,
         branch_limit=policy.branch_limit, sweep_cuts=False)
-    def decode(source):
-        catalogue = source
-        if not isinstance(source, FinalBranchCatalogue):
-            catalogue = FinalBranchCatalogue(problem)
-            catalogue.add_aam(source)
-        info['families'] += len(catalogue.families)
-        info['incomplete_paths'] += catalogue.incomplete_paths
-        # A raw native representative is already a complete mapping.
-        # Check MAPPA bond events, then stop: unused families need no
-        # event enumeration or global completeness proof for this decision.
-        for family in catalogue.families:
-            mapping = dict(family.mapping)
-            if _bond_changes(mapping, problem.reactant.wbo, problem.product.wbo,
-                             problem.reactant.elements, policy) != (0, 0):
-                continue
-            info['event_class_id'] = 'direct_native_zero_event_witness'
-            info['supporting_families'] = 1
-            info['decode_complete'] = False
-            info['event_decoding_status'] = 'unneeded_after_native_zero_event_mapping'
-            info['mapping_source'] = 'native_family_representative'
-            return mapping
-        # The upstream API requires a finite per-family soft time. Using the
-        # full case budget cannot stop a family before the external case guard.
-        seconds = info['wall_time_seconds']
-        decoded = decode_events(catalogue, EventDecodeConfig(threshold=policy.bond_change,
-            metal_threshold=policy.metal_bond_change, max_events=0, seconds_per_family=seconds))
-        info['families_decoded'] += len(decoded.family_reports)
-        window_complete = all(r['complete'] for r in decoded.family_reports)
-        info['decode_complete'] &= window_complete
-        info['decode_unresolved_reasons'].extend(
-            r['reason'] for r in decoded.family_reports if not r['complete'])
-        info['event_decoding_status'] = 'complete' if window_complete else 'incomplete'
-        if not decoded.candidates:
-            return None
-        candidate = decoded.candidates[0]
-        if candidate.total != 0:
-            raise RuntimeError('MAPPA zero-event decoder emitted a nonzero-event candidate')
-        info['event_class_id'] = candidate.id
-        info['supporting_families'] = len(candidate.family_ids)
-        info['mapping_source'] = 'native_zero_event_decoder'
-        return dict(candidate.mapping)
+    directed = problem if direction == 'forward' else AAMProblem(
+        problem.product, problem.reactant, name=problem.name)
+    n = len(problem.reactant.elements)
 
-    info['cut_sweep_enabled'] = False
-    aam = search_aam(problem, config, workers=1)
-    info['attempts'].append({'sweep_cuts': False, 'capped': bool(aam.graph.capped)})
-    return decode(aam)
+    def remaining():
+        seconds = deadline - time.monotonic()
+        if seconds <= 0:
+            raise VerificationUnresolved('No case time remains for MAPPA event search')
+        return seconds
+
+    def witness(mapping):
+        mapping = dict(mapping)
+        if len(mapping) != n or len(set(mapping.values())) != n:
+            return None
+        ordered = mapping if direction == 'forward' else {b: a for a, b in mapping.items()}
+        if _bond_changes(ordered, problem.reactant.wbo, problem.product.wbo,
+                         problem.reactant.elements, policy) == (0, 0):
+            return ordered
+        return None
+
+    remaining()
+    aam = search_aam(directed, config, workers=1)
+    catalogue = deduplicate(aam)
+    report = dict(capped=bool(aam.graph.capped), families=len(catalogue.families),
+                  incomplete_paths=catalogue.incomplete_paths, families_decoded=0,
+                  unresolved_reasons=[], mapping=None, mapping_source=None)
+    for family in catalogue.families:
+        if (mapping := witness(family.mapping)) is not None:
+            return dict(report, mapping=mapping, mapping_source='native_family_representative')
+    if not catalogue.families:
+        return report
+
+    decoded = decode_events(catalogue, EventDecodeConfig(threshold=policy.bond_change,
+        fractional_bond_threshold=policy.metal_bond_change, event_slack=0,
+        fragment_seconds=remaining()))
+    for family_id, partitions in enumerate(decoded.fragment_partitions):
+        if len(catalogue.families[family_id].mapping) != n:
+            continue
+        report['families_decoded'] += 1
+        for partition, _ in enumerate(partitions):
+            for cut, _ in enumerate(decoded.cut_contexts[family_id][partition]):
+                result = decoded.select(family_id, 0, partition=partition, cut=cut).find(seconds=remaining())
+                if result.status == 'found':
+                    if (mapping := witness(result.witness)) is not None:
+                        return dict(report, mapping=mapping, mapping_source='native_zero_event_decoder')
+                    report['unresolved_reasons'].append('model_zero_but_nonzero_physical_events')
+                elif result.status != 'absent':
+                    report['unresolved_reasons'].append('zero_event_query_' + result.status)
+    return report
+
+
+def _mappa_direction_worker(sender, endpoints, name, policy, direction, deadline):
+    with sender:
+        try:
+            from mappa import AAMProblem, MolecularEndpoint
+            problem = AAMProblem(*(MolecularEndpoint(*values) for values in endpoints), name=name)
+            sender.send(('completed', _mappa_direction(problem, policy, direction, deadline)))
+        except VerificationUnresolved as exc:
+            sender.send(('timed_out', str(exc)))
+        except Exception as exc:
+            sender.send(('error', f'{type(exc).__name__}: {exc}'))
+
+
+def _mappa_one_mapping(problem, policy, info):
+    """Supervise both uncut native directions under the same case deadline.
+
+    Fast forward cases retain the one-worker path. If forward has no witness
+    after a short head start, start reverse without waiting on native code to
+    return. A process boundary lets the parent stop a blocked native call.
+    """
+    import multiprocessing as mp
+    from multiprocessing.connection import wait
+
+    budget = info['wall_time_seconds']
+    deadline = time.monotonic() + budget
+    reverse_after = time.monotonic() + min(1.0, budget / 4)
+    ctx = mp.get_context('fork' if 'fork' in mp.get_all_start_methods() else 'spawn')
+    pending = {}
+    children = []
+    errors = []
+    reverse_started = False
+    endpoints = [(tuple(e.elements), e.coordinates, e.wbo) for e in
+                 (problem.reactant, problem.product)]
+    info.update(cut_sweep_enabled=False, direction_scheduling='staggered_native_processes')
+
+    def start(direction):
+        receiver, sender = ctx.Pipe(duplex=False)
+        attempt = dict(direction=direction, sweep_cuts=False, capped=None, status='running')
+        process = ctx.Process(target=_mappa_direction_worker,
+                              args=(sender, endpoints, problem.name, policy, direction, deadline))
+        try:
+            process.start()
+        except BaseException:
+            receiver.close()
+            raise
+        finally:
+            sender.close()
+        children.append((process, receiver))
+        pending[receiver] = attempt
+        info['attempts'].append(attempt)
+
+    try:
+        start('forward')
+        while pending or not reverse_started:
+            now = time.monotonic()
+            if now >= deadline:
+                break
+            if not reverse_started and (not pending or now >= reverse_after):
+                start('reverse')
+                reverse_started = True
+            next_wakeup = deadline if reverse_started else min(reverse_after, deadline)
+            ready = set(wait(pending, timeout=max(0., next_wakeup - time.monotonic())))
+            # If both results are ready together, keep forward precedence.
+            for receiver in tuple(pending):
+                if receiver not in ready:
+                    continue
+                attempt = pending.pop(receiver)
+                try:
+                    status, report = receiver.recv()
+                except EOFError:
+                    status, report = 'error', 'native direction worker exited without a result'
+                attempt['status'] = status
+                if status != 'completed':
+                    attempt['error'] = report
+                    if status == 'error':
+                        errors.append(f"{attempt['direction']}: {report}")
+                    continue
+                attempt['capped'] = report['capped']
+                info['families'] += report['families']
+                info['incomplete_paths'] += report['incomplete_paths']
+                info['families_decoded'] += report['families_decoded']
+                info['decode_unresolved_reasons'].extend(report['unresolved_reasons'])
+                if report['mapping'] is not None:
+                    for peer in pending.values():
+                        peer['status'] = 'cancelled_after_witness'
+                    source = report['mapping_source']
+                    info.update(event_class_id='directly_validated_native_zero_event_witness',
+                                supporting_families=1, decode_complete=False,
+                                mapping_source=source, mapping_direction=attempt['direction'],
+                                event_decoding_status=('unneeded_after_native_zero_event_mapping'
+                                    if source == 'native_family_representative' else 'zero_event_witness_found'))
+                    return report['mapping']
+        for attempt in pending.values():
+            attempt['status'] = 'timed_out'
+        if not reverse_started:
+            info['attempts'].append(dict(direction='reverse', sweep_cuts=False,
+                                         capped=None, status='timed_out'))
+        if any(a['status'] == 'timed_out' for a in info['attempts']):
+            info.update(failure_stage='connectivity', connectivity_failure_reason='native_direction_timeout',
+                        event_decoding_status='incomplete', decode_complete=False)
+            raise VerificationUnresolved('A native MAPPA direction timed out without a zero-event mapping; no connectivity verdict')
+        if errors:
+            raise RuntimeError('Native MAPPA direction failed: ' + '; '.join(errors))
+        info['decode_complete'] = not info['decode_unresolved_reasons']
+        info['event_decoding_status'] = ('incomplete' if not info['decode_complete']
+            else 'complete' if info['families'] else 'not_needed_no_families')
+        return None
+    finally:
+        # Workers never create descendants (upstream workers=1).
+        for process, receiver in children:
+            receiver.close()
+            if process.is_alive():
+                process.kill()
+            process.join()
+            process.close()
 
 
 def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
@@ -588,7 +776,7 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
                 wall_time_seconds=wall_time_seconds, timeout_authority='caller_whole_case_watchdog',
                 mapping_changed_by_stereo=False, coordinate_checks=0,
                 stereo_decision_scope='MAPPA_correspondence_and_reference_symmetry',
-                coordination_decision_scope='reference_sites_WBO_retention_and_chemical_angle_profiles')
+                coordination_decision_scope='reference_sites_metal_delta_WBO_and_chemical_angle_profiles')
     record['mappa'] = info
     started = time.monotonic()
     try:

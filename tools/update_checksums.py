@@ -1,4 +1,4 @@
-"""Refresh the checksum manifest after rebuilding the MolDraft v18 website."""
+"""Refresh the checksum manifest after rebuilding the MolDraft release."""
 from pathlib import Path
 import hashlib
 

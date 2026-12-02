@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parent.parent
 index = list(csv.DictReader((ROOT / "data/index.csv").open()))
 category = {r["id"]: r["category"] for r in index}
 result = {}
-for model in sorted((ROOT / "results/final_results").iterdir()):
-    if not model.is_dir():
+for model in sorted((ROOT / "results/latest").glob("*/*")):
+    if not (model / "verification.json").is_file():
         continue
     rows = json.loads((model / "verification.json").read_text())["rows"]
     assert len(rows) == len(index) == 300

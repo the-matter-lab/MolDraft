@@ -1,7 +1,10 @@
-# Latest complete results
+# MolDraft verification results
 
-Published November 30, 2026. Each model or configuration has 300 attempts.
+| Result set | Experiments | Attempts |
+| --- | --- | ---: |
+| [Paper](paper) | Nine four-tool models and the GPT-6.1 Sol two-tool ablation | 3,000 |
+| [Additional models](additional) | GPT-6.2 Astra, Nemotron and Qwen3.8-27B | 900 |
 
-See [per_case.csv](per_case.csv) for the results by molecule. The [manifest](manifest.json) identifies the input release, active reference coordinates and verifier used for these scores. The manuscript archive is preserved separately.
+Each group has a per-attempt CSV. Each model directory contains the verification records and all submitted XYZ answers. A missing answer retains its row and counts as a failure. The 300 reference geometries are in [data/xyz](../../data/xyz). Paths in the records are relative to the repository root. The manifest identifies the verifier and its MAPPA dependency.
 
-The chlorophyll a reference is from the [wwPDB Chemical Component Dictionary, entry CLA](https://www.rcsb.org/ligand/CLA).
+For `paper_pr14_5`, the paper models, ablation, Nemotron and Qwen3.8-27B received the [original drawing](../final_results/original_inputs/paper_pr14_5.png). GPT-6.2 Astra received the [drawing with the Pd–O contact indicated](../../data/png/paper_pr14_5.png). All are scored against the same reference XYZ.

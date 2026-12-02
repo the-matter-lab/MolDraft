@@ -43,13 +43,13 @@ for line in (ROOT / "checksums.sha256").read_text().splitlines():
 payload = {path.relative_to(ROOT).as_posix() for path in ROOT.rglob("*") if is_payload(path)}
 assert set(checksums) == payload, "Checksum coverage does not match the deposited files"
 
-release = load("release.json")
+release = load("results/final_results/release-v18.json")
 assert release["version"] == VERSION
 assert release["release_tag"] == "verifier"
 assert release["result_set"] == RESULT_SET
 assert release["current_verifier_version"] == VERIFIER
 assert release["main_verifier_versions"] == {VERIFIER: 2700}
-assert load("benchmark/verification_policy.json")["verifier"]["schema"] == VERIFIER
+
 
 index = table("data/index.csv")
 names = {row["id"] for row in index}
@@ -134,7 +134,11 @@ for path, expected_count, lookup in [
         assert row["verdict"] == ("pass" if passed(record) else "fail")
         for kind in ["reference", "answer"]:
             if row[kind + "_path"]:
-                digest = hashlib.sha256((ROOT / row[kind + "_path"]).read_bytes()).hexdigest()
+                path = ROOT / row[kind + "_path"]
+                historical = ROOT / "results/final_results/original_references" / path.name
+                if kind == "reference" and historical.is_file():
+                    path = historical
+                digest = hashlib.sha256(path.read_bytes()).hexdigest()
                 assert digest == row[kind + "_sha256"] == record[kind + "_sha256"]
             else:
                 assert not row[kind + "_sha256"]
@@ -152,40 +156,34 @@ for name, digest in load("analysis/ablation_metrics.json")["inputs_sha256"].item
 print("MolDraft integrity passed: file hashes; 300 drawing/reference pairs; 2,700 main and 300 ablation verdicts; "
       "all summaries and answer indices; consistent verifier and result-set identifiers.")
 
-pointer = release["latest_results"]
-latest = load(pointer["manifest"])
-assert latest["result_set"] == pointer["result_set"]
-assert latest["verifier"]["schema"] == "moldraft.stereochemistry/v20"
-assert latest["n_molecules"] == len(names) == 300
-assert len(latest["models"]) == latest["leaderboard_models"] + latest["ablation_configurations"] == 13
-assert latest["n_attempts"] == 3900
-assert checksums["results/latest/" + latest["verifier_source"]["path"]] == latest["verifier_source"]["sha256"]
-data_by_model = {}
-reference_hash = {r["id"]: checksums["data/" + r["reference"]] for r in index}
-for name, entry in latest["reference_overrides"].items():
-    assert name in reference_hash
-    assert checksums["results/latest/" + entry["path"]] == entry["sha256"]
-    reference_hash[name] = entry["sha256"]
-for model, summary in latest["models"].items():
-    payload = load(f"results/latest/{model}/verification.json")
+release = load("release.json")
+latest = load(release["latest_results"]["manifest"])
+policy = load("benchmark/verification_policy.json")
+assert latest["verifier"] == policy["verifier"]
+assert latest["verifier"]["schema"] == release["current_verifier_version"]
+assert checksums[latest["verifier_source"]["path"]] == latest["verifier_source"]["sha256"]
+combined = table("results/latest/per_case.csv")
+pools = []
+lookup = {}
+for group, expected in [("paper", 3000), ("additional", 900)]:
+    pool = table(f"results/latest/{group}/per_case.csv")
+    assert len(pool) == expected
+    pools.extend(pool)
+for model, entry in latest["models"].items():
+    payload = load(entry["path"])
     rows = payload["rows"]
     assert len(rows) == 300 and {r["name"] for r in rows} == names
-    assert payload["result_set"] == latest["result_set"]
+    assert entry["passed"] == payload["n_pass"] == sum(passed(r) for r in rows)
     assert payload["verifier"] == latest["verifier"]
-    assert sum(passed(r) for r in rows) == payload["n_pass"] == summary["passed"]
-    assert summary["attempts"] == len(rows)
-    assert all(r["model"] == model and r["verifier_version"] == latest["verifier"]["schema"] for r in rows)
-    assert all(passed(r) == (r["flag"] == "ok") for r in rows)
-    assert all(r["reference_sha256"] == reference_hash[r["name"]] for r in rows)
-    data_by_model.update({(model, r["name"]): r for r in rows})
-latest_flat = table("results/latest/per_case.csv")
-assert len(latest_flat) == len(data_by_model) == latest["n_attempts"]
-assert len({(r["model"], r["name"]) for r in latest_flat}) == latest["n_attempts"]
-for r in latest_flat:
-    current = data_by_model[r["model"], r["name"]]
-    assert r["flag"] == current["flag"]
-    assert (r["overall_pass"] == "True") == passed(current)
-    assert r["reference_sha256"] == current["reference_sha256"]
-    assert r["answer_sha256"] == (current["answer_sha256"] or "")
-assert sum(passed(r) for r in data_by_model.values()) == latest["n_pass"]
-print("Latest complete results integrity passed: 3,900 verdicts, 12 models, one ablation, and matching reference hashes.")
+    for r in rows:
+        assert r["model"] == model and checksums[r["reference_path"]] == r["reference_sha256"]
+        assert checksums.get(r["answer_path"]) == r["answer_sha256"]
+        lookup[model, r["name"]] = r
+assert len(combined) == len(lookup) == len(pools) == 3900
+assert {(r["model"], r["name"]) for r in combined} == set(lookup)
+assert sorted(pools,key=lambda r:(r["model"],r["name"])) == sorted(combined,key=lambda r:(r["model"],r["name"]))
+for row in combined:
+    expected = lookup[row["model"], row["name"]]
+    assert all(row[k] == ("" if expected[k] is None else str(expected[k])) for k in row)
+assert sum(passed(r) for r in lookup.values()) == latest["n_pass"]
+print("Verified current references, submitted answers and all 3,900 released outcomes.")

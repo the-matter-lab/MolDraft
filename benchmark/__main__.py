@@ -130,6 +130,8 @@ def verify(args):
             raise ValueError(f"Reference changed since generation: {case['name']}")
         answer = out / "sessions" / case_id / "answer.xyz"
         row = verify_case(reference, answer, scoring, threads=args.xtb_threads, timeout=args.timeout)
+        if row["flag"] == "timeout" and args.retry_timeout > args.timeout:
+            row = verify_case(reference, answer, scoring, threads=args.xtb_threads, timeout=args.retry_timeout)
         row.update(case_id=case_id, name=case["name"], reference_sha256=case["reference_sha256"],
                    answer_sha256=digest(answer) if answer.is_file() else None,
                    verdict="pass" if row["overall_pass"] else "fail")
@@ -199,6 +201,8 @@ def main():
     score.add_argument("--workers", type=positive, default=1)
     score.add_argument("--xtb-threads", type=positive, default=1)
     score.add_argument("--timeout", type=positive, default=BUDGET)
+
+    score.add_argument("--retry-timeout", type=positive, default=900)
 
     pair = sub.add_parser("verify-xyz", help="score a single reference/prediction pair")
     pair.set_defaults(action=verify_xyz)

@@ -11,7 +11,7 @@
   <a href="https://the-matter-lab.github.io/MolDraft-data/">Leaderboard</a> ·
   <a href="https://the-matter-lab.github.io/MolDraft-data/blog/">Research blog</a> ·
   <a href="https://the-matter-lab.github.io/MolDraft-data/data_300_new.html">2D Data Gallery</a> ·
-  <a href="https://github.com/the-matter-lab/MolDraft/releases/latest">Download release</a> ·
+  <a href="https://github.com/the-matter-lab/MolDraft/archive/refs/heads/main.zip">Download release</a> ·
   <a href="#citation">Citation</a>
 </p>
 
@@ -19,17 +19,19 @@ MolDraft benchmarks how well multimodal language models build 3D molecular struc
 
 ## Dataset and results
 
-The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated structures, 70 natural products, and 171 literature structures. The **latest complete results** cover **12 models** with **1,769 of 3,600 attempts passing**. GPT-6.2 Astra leads with **239/300 (79.67%)**. The PNG-and-Bash ablation resolves **216/300** molecules, compared with **225/300** for the four-tool GPT-6.1 Sol setup.
+The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated structures, 70 natural products, and 171 literature structures. The **latest complete results** cover **12 models** with **1,890 of 3,600 attempts passing**. GPT-6.2 Astra leads with **263/300 (87.67%)**. The PNG-and-Bash ablation resolves **234/300** molecules, compared with **242/300** for the four-tool GPT-6.1 Sol setup.
 
 | What you need | Where to find it |
 | --- | --- |
 | Dataset index | [data/index.csv](data/index.csv), with category, atom counts, and paths for each pair |
 | Benchmark inputs and references | [2D drawings](data/png) and [reference XYZ structures](data/xyz) |
+| Paper results | [Nine models and the two-tool ablation, 3,000 attempts](results/latest/paper) |
+| Additional models | [GPT-6.2 Astra, Nemotron and Qwen3.8-27B, 900 attempts](results/latest/additional) |
 | Latest complete results | [3,900 per-molecule results](results/latest/per_case.csv) and [release manifest](results/latest/manifest.json) |
-| Manuscript answers, sessions, and verdicts | [Answer index](results/final_results/answer_index.csv), [per-model records](results/final_results), and [combined verdicts](results/final_results/verification_2700.json) |
-| Manuscript tool ablation | [Two-tool records](results/two_tool_ablation), [four-tool GPT-6.1 Sol baseline](results/final_results/gpt-6.1-sol), and [per-molecule comparison](results/two_tool_ablation/eval/comparison.csv) |
+| Original session archive | [Answer index](results/final_results/answer_index.csv), [per-model records](results/final_results), and [combined verdicts](results/final_results/verification_2700.json) |
+| Original ablation sessions | [Two-tool records](results/two_tool_ablation), [four-tool GPT-6.1 Sol baseline](results/final_results/gpt-6.1-sol), and [per-molecule comparison](results/two_tool_ablation/eval/comparison.csv) |
 | Prompts and model settings | [Main run settings](configuration) and [ablation run configuration](results/two_tool_ablation/eval/run_config.json) |
-| Manuscript analysis | [analysis/](analysis) |
+| Manuscript analysis | [Paper metrics](results/latest/paper/analysis) |
 
 The manuscript archive includes 2,605 main answers, 300 ablation answers, and all 3,000 session transcripts. Attempts without an answer count as failures.
 
@@ -39,12 +41,12 @@ The repository includes the data, a standalone four-tool agent, and the verifier
 
 ```bash
 git clone https://github.com/the-matter-lab/MolDraft.git
-cd MolDraft-data
+cd MolDraft
 python tools/check_integrity.py
 python tools/summarize_results.py
 ```
 
-The [integrity check](VALIDATION.md) verifies file hashes, dataset completeness, and agreement across the result tables. The [Zenodo snapshot](https://doi.org/10.5281/zenodo.24511623) archives the paper data.
+The [integrity check](VALIDATION.md) verifies file hashes, dataset completeness, and agreement across the result tables. The [Zenodo snapshot](https://doi.org/10.5281/zenodo.24511623) preserves the original session archive.
 
 ## Run the benchmark
 
@@ -85,7 +87,7 @@ python -m benchmark verify --run work/gpt-6.1-sol --workers 4
 
 The default agent exposes `view_png_file`, `view_molecule`, `constraint_xtb`, and `bash_kernel`. Add `--profile png-bash` to the generation command to run the two-tool ablation in a fresh output directory. The runner uses the deposited prompts, reasoning levels, one attempt per molecule and at most 100 model calls per attempt. Endpoint behavior and sampling can affect newly generated answers. The deposited results remain the record of the published runs.
 
-Scoring uses the current verifier, v19, with a 300-second whole-case watchdog. The deposited results were scored with v18, which differs only for [symmetric molecules](benchmark/VERIFICATION.md#symmetric-molecules). The `verify` command writes `eval/verification.json` and `eval/per_case.csv` inside the run directory. Every attempt is in the denominator, including missing answers and verifier failures. A limited run is a subset check. See the [verification method](benchmark/VERIFICATION.md) and [recorded policy](benchmark/verification_policy.json).
+Scoring uses v25. The batch verifier gives each case 300 seconds and retries timeouts with a 900-second limit. The `verify` command writes `eval/verification.json` and `eval/per_case.csv` inside the run directory. Every attempt is in the denominator, including missing answers and verifier failures. A limited run is a subset check. See the [verification method](benchmark/VERIFICATION.md) and [recorded policy](benchmark/verification_policy.json).
 
 You can also score your own reference/answer pair without calling a model:
 

@@ -49,7 +49,7 @@ vsepr_tierC_square_planar_ILOMAZ,VSEPR-curated,png/vsepr_tierC_square_planar_ILO
 vsepr_tierC_square_planar_NEHJAL,VSEPR-curated,png/vsepr_tierC_square_planar_NEHJAL.png,xyz/vsepr_tierC_square_planar_NEHJAL.xyz,29,21,CSD NEHJAL
 np_caribenol_a,natural-product,png/np_caribenol_a.png,xyz/np_caribenol_a.xyz,48,22,PubChem CID 23583031
 np_carpanone,natural-product,png/np_carpanone.png,xyz/np_carpanone.xyz,44,26,PubChem CID 131876914
-np_chlorophyll_a,natural-product,png/np_chlorophyll_a.png,xyz/np_chlorophyll_a.xyz,137,65,PubChem CID 12085802
+np_chlorophyll_a,natural-product,png/np_chlorophyll_a.png,xyz/np_chlorophyll_a.xyz,137,65,wwPDB CCD CLA; PubChem CID 12085802
 vsepr_tierC_square_planar_ZAHKAY,VSEPR-curated,png/vsepr_tierC_square_planar_ZAHKAY.png,xyz/vsepr_tierC_square_planar_ZAHKAY.xyz,57,41,CSD ZAHKAY
 vsepr_tierC_square_pyramidal_CEGTUE,VSEPR-curated,png/vsepr_tierC_square_pyramidal_CEGTUE.png,xyz/vsepr_tierC_square_pyramidal_CEGTUE.xyz,66,37,CSD CEGTUE
 vsepr_tierC_square_pyramidal_DAJNEL,VSEPR-curated,png/vsepr_tierC_square_pyramidal_DAJNEL.png,xyz/vsepr_tierC_square_pyramidal_DAJNEL.xyz,43,25,CSD DAJNEL
@@ -114,11 +114,11 @@ shot_paper3_17,literature,png/shot_paper3_17.png,xyz/shot_paper3_17.xyz,96,48,ME
 shot_paper3_20,literature,png/shot_paper3_20.png,xyz/shot_paper3_20.xyz,96,48,ME_03 / 20
 shot_paper3_21,literature,png/shot_paper3_21.png,xyz/shot_paper3_21.xyz,115,58,ME_03 / 21
 shot_paper3_23,literature,png/shot_paper3_23.png,xyz/shot_paper3_23.xyz,115,58,ME_03 / 23
-shot_paper3_24,literature,png/shot_paper3_24.png,xyz/shot_paper3_24.xyz,95,49,ME_03 / 24
+shot_paper3_24,literature,png/shot_paper3_24.png,xyz/shot_paper3_24.xyz,95,49,"ME_03 / 24, drawing-matched mirror"
 shot_paper3_26,literature,png/shot_paper3_26.png,xyz/shot_paper3_26.xyz,95,49,ME_03 / 26
-shot_paper3_27,literature,png/shot_paper3_27.png,xyz/shot_paper3_27.xyz,95,49,ME_03 / 27
+shot_paper3_27,literature,png/shot_paper3_27.png,xyz/shot_paper3_27.xyz,95,49,"ME_03 / 27, drawing-matched mirror"
 shot_paper3_31,literature,png/shot_paper3_31.png,xyz/shot_paper3_31.xyz,96,48,ME_03 / 31
-shot_paper3_9,literature,png/shot_paper3_9.png,xyz/shot_paper3_9.xyz,99,44,ME_03 / 9
+shot_paper3_9,literature,png/shot_paper3_9.png,xyz/shot_paper3_9.xyz,99,44,"ME_03 / 9, drawing-matched mirror"
 shot_paper9_10,literature,png/shot_paper9_10.png,xyz/shot_paper9_10.xyz,18,8,ME_09 / 10
 shot_paper9_11,literature,png/shot_paper9_11.png,xyz/shot_paper9_11.xyz,58,32,ME_09 / 11
 shot_paper9_12,literature,png/shot_paper9_12.png,xyz/shot_paper9_12.xyz,24,12,ME_09 / 12
@@ -150,7 +150,7 @@ np_progesterone,natural-product,png/np_progesterone.png,xyz/np_progesterone.xyz,
 np_yohimbine,natural-product,png/np_yohimbine.png,xyz/np_yohimbine.xyz,52,26,PubChem CID 8969
 np_pentacycloanammoxic_acid,natural-product,png/np_pentacycloanammoxic_acid.png,xyz/np_pentacycloanammoxic_acid.xyz,52,22,PubChem CID 9972184
 np_laurenene,natural-product,png/np_laurenene.png,xyz/np_laurenene.xyz,52,20,PubChem CID 91747181
-np_murrayazoline,natural-product,png/np_murrayazoline.png,xyz/np_murrayazoline.xyz,50,25,PubChem CID 21770913
+np_murrayazoline,natural-product,png/np_murrayazoline.png,xyz/np_murrayazoline.xyz,50,25,PubChem CID 5319963
 np_wodeshiol,natural-product,png/np_wodeshiol.png,xyz/np_wodeshiol.xyz,46,28,PubChem CID 10927155
 np_maoecrystal_v,natural-product,png/np_maoecrystal_v.png,xyz/np_maoecrystal_v.xyz,46,24,PubChem CID 21575535
 np_leuconoxine,natural-product,png/np_leuconoxine.png,xyz/np_leuconoxine.xyz,45,23,PubChem CID 70698272
@@ -194,7 +194,7 @@ shot_rost61_m118,literature,png/shot_rost61_m118.png,xyz/shot_rost61_m118.xyz,55
 shot_rost61_m87,literature,png/shot_rost61_m87.png,xyz/shot_rost61_m87.xyz,55,20,ROST61 / m87
 shot_rost61_m109,literature,png/shot_rost61_m109.png,xyz/shot_rost61_m109.xyz,52,21,ROST61 / m109
 shot_rost61_m67,literature,png/shot_rost61_m67.png,xyz/shot_rost61_m67.xyz,50,25,ROST61 / m67
-shot_rost61_m24,literature,png/shot_rost61_m24.png,xyz/shot_rost61_m24.xyz,50,22,ROST61 / m24
+shot_rost61_m24,literature,png/shot_rost61_m24.png,xyz/shot_rost61_m24.xyz,50,22,"ROST61 / m24, vinyl trans to Cl xTB reconstruction"
 shot_rost61_m61,literature,png/shot_rost61_m61.png,xyz/shot_rost61_m61.xyz,72,33,ROST61 / m61
 shot_rost61_m136,literature,png/shot_rost61_m136.png,xyz/shot_rost61_m136.xyz,45,31,ROST61 / m136
 shot_rost61_m131,literature,png/shot_rost61_m131.png,xyz/shot_rost61_m131.xyz,38,21,ROST61 / m131
@@ -206,7 +206,7 @@ shot_om_PMC12892316_3,literature,png/shot_om_PMC12892316_3.png,xyz/shot_om_PMC12
 shot_om_PMC12869483_4,literature,png/shot_om_PMC12869483_4.png,xyz/shot_om_PMC12869483_4.xyz,182,106,PMC12869483 / 4
 shot_om_PMC12977057_2,literature,png/shot_om_PMC12977057_2.png,xyz/shot_om_PMC12977057_2.xyz,132,48,PMC12977057 / 2
 shot_om_PMC12326349_vi,literature,png/shot_om_PMC12326349_vi.png,xyz/shot_om_PMC12326349_vi.xyz,117,51,PMC12326349 / vi
-shot_om_PMC12326349_ii,literature,png/shot_om_PMC12326349_ii.png,xyz/shot_om_PMC12326349_ii.xyz,117,51,PMC12326349 / ii
+shot_om_PMC12326349_ii,literature,png/shot_om_PMC12326349_ii.png,xyz/shot_om_PMC12326349_ii.xyz,117,51,"PMC12326349 / ii, drawing-derived reference"
 shot_om_PMC12326349_i,literature,png/shot_om_PMC12326349_i.png,xyz/shot_om_PMC12326349_i.xyz,117,51,PMC12326349 / i
 shot_om_PMC12326349_iii,literature,png/shot_om_PMC12326349_iii.png,xyz/shot_om_PMC12326349_iii.xyz,117,51,PMC12326349 / iii
 shot_om_PMC12326349_v,literature,png/shot_om_PMC12326349_v.png,xyz/shot_om_PMC12326349_v.xyz,117,51,PMC12326349 / v
@@ -262,7 +262,7 @@ shot_om_PMC12818750_a,literature,png/shot_om_PMC12818750_a.png,xyz/shot_om_PMC12
 shot_om_PMC13418093_5,literature,png/shot_om_PMC13418093_5.png,xyz/shot_om_PMC13418093_5.xyz,113,48,PMC13418093 / 5
 shot_om_PMC13418093_i,literature,png/shot_om_PMC13418093_i.png,xyz/shot_om_PMC13418093_i.xyz,115,48,PMC13418093 / i
 shot_om_PMC11894599_viiiir,literature,png/shot_om_PMC11894599_viiiir.png,xyz/shot_om_PMC11894599_viiiir.xyz,73,40,PMC11894599 / viiiir
-shot_om_PMC11894599_9,literature,png/shot_om_PMC11894599_9.png,xyz/shot_om_PMC11894599_9.xyz,73,40,PMC11894599 / 9
+shot_om_PMC11894599_9,literature,png/shot_om_PMC11894599_9.png,xyz/shot_om_PMC11894599_9.xyz,73,40,"PMC11894599 / 9, reviewed enantiomer"
 shot_om_PMC13418093_a1,literature,png/shot_om_PMC13418093_a1.png,xyz/shot_om_PMC13418093_a1.xyz,120,49,PMC13418093 / a1
 shot_om_BJOC_12_13_6,literature,png/shot_om_BJOC_12_13_6.png,xyz/shot_om_BJOC_12_13_6.xyz,91,44,BJOC_12_13 / 6
 shot_om_PMC12856905_f,literature,png/shot_om_PMC12856905_f.png,xyz/shot_om_PMC12856905_f.xyz,76,63,PMC12856905 / f
