@@ -159,8 +159,7 @@ __CHARTS_HTML__
     <h3>Latest complete results</h3>
     <p>__LATEST_DATE__ · __N_MODELS__ models resolved __RANKED_PASSED__ of __RANKED_ATTEMPTS__ attempts (__RANKED_RATE__).
       The separate GPT-6.1 Sol PNG-and-Bash ablation resolved __ABLATION_PASSED__ of __N_MOLECULES__ molecules.
-      Together, these account for __LATEST_PASSED__ of __LATEST_ATTEMPTS__ attempts resolved (__LATEST_RATE__).
-      <a href="__GITHUB_URL__/blob/main/results/latest/per_case.csv">View results by molecule</a>.</p>
+      Together, these account for __LATEST_PASSED__ of __LATEST_ATTEMPTS__ attempts resolved (__LATEST_RATE__).</p>
 
     <h3>Task</h3>
     <p data-fill="task"></p>
@@ -170,15 +169,16 @@ __CHARTS_HTML__
     <h3>Dataset</h3>
     <p>__N_MOLECULES__ molecules in the following groups:</p>
     <ul data-fill="sources" role="list"></ul>
-    <p>The dataset, submitted structures, session records, and detailed results are available in the <a href="__GITHUB_URL__">MolDraft data repository</a>.</p>
+    <p>The dataset, submitted structures, session records, and archived per-molecule results are available in the <a href="__GITHUB_URL__">MolDraft data repository</a>.</p>
 
     <h3>Verification</h3>
-    <p>The <a href="__GITHUB_URL__/blob/main/results/latest/manifest.json">MolDraft verifier</a> evaluates each <code>answer.xyz</code> file using three checks.</p>
+    <p>The MolDraft verifier evaluates each <code>answer.xyz</code> file using three checks.</p>
     <ol data-fill="gates"></ol>
     <p>A molecule counts as resolved only when all applicable checks pass. Timeouts, missing required atom mappings, and failed xTB calculations count as failures in the full denominator.</p>
 
     <h3>Setup</h3>
     <p data-fill="setup"></p>
+    <p>Cost and token figures reflect the recorded usage of the original model runs.</p>
     <p>The public repository includes the <a href="__GITHUB_URL__#run-the-benchmark">standalone runner and installation instructions</a>, <a href="__GITHUB_URL__/tree/main/configuration">recorded settings</a>, and <a href="__GITHUB_URL__/tree/main/website/promotion">launch materials</a>.</p>
   </section>
 

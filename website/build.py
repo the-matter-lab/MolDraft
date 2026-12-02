@@ -27,6 +27,7 @@ SITE = HERE.parent / "docs" if DATA_REPO else HERE / "site"
 TEMPLATES = HERE / "templates"
 META = HERE / "models_meta.json"
 LATEST = Path("results/latest")
+SITE_SCORES = Path("website/latest_scores.json")
 
 Z95 = 1.959963984540054
 SOURCE_ORDER = ["vsepr", "np", "literature"]
@@ -116,13 +117,22 @@ def build_doc() -> dict:
     supplemental = load_supplemental_runs(release, settings)
     latest_path = DATA_REPO / LATEST / "manifest.json"
     latest = json.loads(latest_path.read_text())
+    site_path = DATA_REPO / SITE_SCORES
+    site_scores = json.loads(site_path.read_text()) if site_path.is_file() else None
+    if site_scores and site_scores["published_date"] > latest["published_date"]:
+        assert set(site_scores["models"]) == set(latest["models"])
+        latest_path, latest = site_path, site_scores
+    else:
+        site_scores = None
     verifier = latest["verifier"]
     assert latest["n_molecules"] == len(index)
     assert latest["leaderboard_models"] == sum(m["cohort"] == "leaderboard" for m in latest["models"].values())
     assert latest["n_attempts"] == sum(m["attempts"] for m in latest["models"].values())
+    assert latest["n_pass"] == sum(m["passed"] for m in latest["models"].values())
     source_paths = [str(latest_path.relative_to(DATA_REPO)), "release.json", "data/index.csv", "configuration/models.json", "configuration/user_prompt.txt", "analysis/results_metrics.json"]
     meta["benchmark"]["prompt"] = (DATA_REPO / "configuration/user_prompt.txt").read_text().strip()
-    cases = {}
+    scores_by_model = {}
+    source_sizes = Counter(categories.values())
     entries = []
     latest_models = [m for m, row in latest["models"].items() if row["cohort"] == "leaderboard"]
     for model in latest_models:
@@ -156,21 +166,35 @@ def build_doc() -> dict:
             cost, cost_rows, cost_basis = None, [], run["cost_basis"]
             effort, date = run["reasoning_effort"], run["evaluated_date"]
             source_paths.extend(str((folder / name).relative_to(DATA_REPO)) for name in ("run.json", "usage.csv"))
-        score_file = DATA_REPO / LATEST / model / "verification.json"
-        verification = json.loads(score_file.read_text())
-        source_paths.append(str(score_file.relative_to(DATA_REPO)))
-        rows = verification["rows"]
-        assert len(rows) == len(usage) == len(index)
-        assert {row["name"] for row in rows} == set(categories)
-        assert {row["name"] for row in usage} == set(categories)
-        assert {row["verifier_version"] for row in rows} == {verifier["schema"]}
-        assert verification["verifier"] == verifier
-        assert verification["result_set"] == latest["result_set"]
-        passed = sum(is_pass(row) for row in rows)
-        assert passed == verification["n_pass"] == latest["models"][model]["passed"]
-        cases[model] = rows
-        errors = sum(bool(row["verifier_error"]) for row in rows)
-        flags = Counter(row["flag"] for row in rows)
+        assert len(usage) == len(index) and {row["name"] for row in usage} == set(categories)
+        score = latest["models"][model]
+        if site_scores is None:
+            score_file = DATA_REPO / LATEST / model / "verification.json"
+            verification = json.loads(score_file.read_text())
+            source_paths.append(str(score_file.relative_to(DATA_REPO)))
+            rows = verification["rows"]
+            assert len(rows) == len(index) and {row["name"] for row in rows} == set(categories)
+            assert {row["verifier_version"] for row in rows} == {verifier["schema"]}
+            assert verification["verifier"] == verifier and verification["result_set"] == latest["result_set"]
+            passed = sum(is_pass(row) for row in rows)
+            assert passed == verification["n_pass"] == score["passed"]
+            resolution = {row["name"]: is_pass(row) for row in rows}
+            source_passes = Counter(categories[name] for name, ok in resolution.items() if ok)
+            bin_passes = {}
+            for label in metrics["total_atoms"]:
+                low, high = map(int, label.split("--"))
+                bin_passes[label] = sum(resolution[row["id"]] for row in index
+                                        if low <= int(row["total_atoms"]) <= high)
+            score = dict(score, flags=Counter(row["flag"] for row in rows), atom_bins=bin_passes,
+                         by_source={key: source_passes[SOURCE_CATEGORIES[key]] for key in SOURCE_ORDER},
+                         verifier_errors=sum(bool(row["verifier_error"]) for row in rows),
+                         aam_pass=sum(bool(row.get("aam_pass")) for row in rows))
+        scores_by_model[model] = score
+        passed, errors, flags = score["passed"], score["verifier_errors"], Counter(score["flags"])
+        assert passed == flags["ok"] and sum(flags.values()) == 300
+        assert 0 <= errors <= 300 - passed
+        assert set(score["by_source"]) == set(SOURCE_ORDER) and sum(score["by_source"].values()) == passed
+        assert set(score["atom_bins"]) == set(metrics["total_atoms"]) and sum(score["atom_bins"].values()) == passed
         lo, hi = wilson(passed, 300)
         token_rows = [int(row["input_tokens"]) + int(row["output_tokens"]) for row in usage]
         inp, out, cached = (int(tokens[key]) for key in ["input_tokens", "output_tokens", "cached_tokens"])
@@ -179,11 +203,12 @@ def build_doc() -> dict:
             assert math.isclose((inp + out) / 300, metrics["resources"][model]["tokens"], abs_tol=1e-8)
         by_source = {}
         for key in SOURCE_ORDER:
-            group = [row for row in rows if categories[row["name"]] == SOURCE_CATEGORIES[key]]
-            bp = sum(is_pass(row) for row in group)
-            blo, bhi = wilson(bp, len(group))
-            by_source[key] = dict(label=meta["sources"][key]["label"], n=len(group), passed=bp,
-                                  success_rate=round(100 * bp / len(group), 2),
+            count = source_sizes[SOURCE_CATEGORIES[key]]
+            bp = score["by_source"][key]
+            assert 0 <= bp <= count
+            blo, bhi = wilson(bp, count)
+            by_source[key] = dict(label=meta["sources"][key]["label"], n=count, passed=bp,
+                                  success_rate=round(100 * bp / count, 2),
                                   ci95=dict(low=round(blo, 2), high=round(bhi, 2)))
         org = mm["organization"]
         entries.append(dict(
@@ -205,7 +230,7 @@ def build_doc() -> dict:
                           verifier_error=errors,
                           other=max(0, 300-passed-errors-flags["wrong_mol"]-flags["wrong_stereo"]
                                     -flags["wrong_geometry"]-flags["no_answer"])),
-            aam_pass=sum(bool(row.get("aam_pass")) for row in rows),
+            aam_pass=score["aam_pass"],
             tokens=dict(input=inp, output=out, cached_input=cached, total=inp+out,
                         cache_hit_pct=100*cached/inp if inp else None,
                         per_task_mean=round((inp+out)/300),
@@ -230,6 +255,8 @@ def build_doc() -> dict:
                         n=sum(row["category"] == SOURCE_CATEGORIES[key] for row in index))
                for key in SOURCE_ORDER}
     version = verifier["schema"].split("/")[-1]
+    meta["site"]["version"] = meta["benchmark"]["version"] = version
+    meta["benchmark"]["verifier"]["version"] = verifier["schema"]
     return dict(schema_version=1, release_version=version, result_set=latest["result_set"],
                 publication_date=latest["published_date"], latest_attempts=latest["n_attempts"],
                 latest_passes=latest["n_pass"],
@@ -238,11 +265,11 @@ def build_doc() -> dict:
                 site=meta["site"], benchmark=dict(meta["benchmark"], runs=len(entries)),
                 sources=sources,
                 source_files={name: sha256(DATA_REPO/name) for name in source_paths},
-                entries=entries, atom_bins=atom_size_bins(cases, index, metrics),
+                entries=entries, atom_bins=atom_size_bins(scores_by_model, index, metrics),
                 organizations=meta["organizations"])
 
 
-def atom_size_bins(cases, index, metrics):
+def atom_size_bins(scores_by_model, index, metrics):
     """Use the manuscript's atom-count bins with the latest outcomes."""
     atoms = {row["id"]: int(row["total_atoms"]) for row in index}
     bins = []
@@ -251,18 +278,18 @@ def atom_size_bins(cases, index, metrics):
         members = {name for name, count in atoms.items() if low <= count <= high}
         assert len(members) == expected["n"]
         per_model, passed_all, total_all = {}, 0, 0
-        for model, rows in cases.items():
-            group = [row for row in rows if row["name"] in members]
-            passed = sum(is_pass(row) for row in group)
-            per_model[model] = dict(passed=passed, n=len(group), rate=round(100*passed/len(group),1))
+        for model, score in scores_by_model.items():
+            passed = score["atom_bins"][label]
+            assert 0 <= passed <= len(members)
+            per_model[model] = dict(passed=passed, n=len(members), rate=round(100*passed/len(members),1))
             passed_all += passed
-            total_all += len(group)
+            total_all += len(members)
         bins.append(dict(label=f"{low}\u2013{high}", lo=low, hi=high, n=len(members),
                          pooled=dict(passed=passed_all,total=total_all,rate=round(100*passed_all/total_all,1)),
                          models=per_model))
     assert sum(row["n"] for row in bins) == 300
     return dict(unit="total atoms, including hydrogen", n_bins=len(bins), bins=bins,
-                note=f"Total-atom quintile bins used in the paper. Pooled rates include all {len(cases)} leaderboard models.")
+                note=f"Total-atom quintile bins used in the paper. Pooled rates include all {len(scores_by_model)} leaderboard models.")
 
 
 def logo_sprite() -> str:
