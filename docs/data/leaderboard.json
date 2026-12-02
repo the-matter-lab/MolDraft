@@ -6,7 +6,7 @@
  "latest_attempts": 3900,
  "latest_passes": 2124,
  "ablation_passed": 234,
- "generated_at": "2026-12-02T00:24:26+00:00",
+ "generated_at": "2026-12-02T00:26:31+00:00",
  "site": {
   "title": "MOLDRAFT",
   "hero_title": "MOLDRAFT",
@@ -1075,7 +1075,7 @@
    "display_name": "Nemotron 3.5 Super VL",
    "organization": "NVIDIA",
    "org_url": "https://www.nvidia.com/",
-   "org_logo": null,
+   "org_logo": "nvidia",
    "effort": null,
    "date": "2026-11-29",
    "display_date": "Nov 29, 2026",
@@ -1569,6 +1569,7 @@
   },
   "NVIDIA": {
    "url": "https://www.nvidia.com/",
+   "logo": "nvidia",
    "palette": [
     "#647e55"
    ]

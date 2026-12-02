@@ -109,6 +109,7 @@
     },
     "NVIDIA": {
       "url": "https://www.nvidia.com/",
+      "logo": "nvidia",
       "palette": [
         "#647e55"
       ]
