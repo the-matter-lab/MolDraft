@@ -35,7 +35,7 @@ def inputs():
         assert sha(ROOT / source[kind]) == expected, kind
     verdicts = json.loads((ROOT / source["verification"]).read_text())
     row = next(row for row in verdicts["rows"] if row["name"] == source["molecule"])
-    assert row["verifier_version"] == "moldraft.stereochemistry/v18"
+    assert row["verifier_version"] == verdicts["verifier"]["schema"]
     assert row["overall_pass"] and not row["verifier_error"]
     assert all(row[key] for key in ("aam_pass", "stereo_pass", "geometry_pass"))
     assert row["answer_sha256"] == source["sha256"]["answer"]

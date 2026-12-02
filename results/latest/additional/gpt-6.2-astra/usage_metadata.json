@@ -1,0 +1,16 @@
+{
+  "cost_usd": 73.16,
+  "cost_basis": "Estimated from provider-reported usage and OpenAI Standard API list prices on November 19, 2026.",
+  "pricing": {
+    "usd_per_million": {
+      "uncached_input": 8,
+      "cached_input": 0.4,
+      "output": 40
+    },
+    "short_context_limit": 272000,
+    "basis": "Estimated from provider-reported usage and OpenAI Standard API list prices on November 19, 2026.",
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra"
+  },
+  "reasoning_effort": "high",
+  "evaluated_date": "2026-11-19"
+}

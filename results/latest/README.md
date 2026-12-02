@@ -7,4 +7,4 @@
 
 Each group has a per-attempt CSV. Each model directory contains the verification records and all submitted XYZ answers. A missing answer retains its row and counts as a failure. The 300 reference geometries are in [data/xyz](../../data/xyz). Paths in the records are relative to the repository root. The manifest identifies the verifier and its MAPPA dependency.
 
-For `paper_pr14_5`, the paper models, ablation, Nemotron and Qwen3.8-27B received the [original drawing](../final_results/original_inputs/paper_pr14_5.png). GPT-6.2 Astra received the [drawing with the Pd–O contact indicated](../../data/png/paper_pr14_5.png). All are scored against the same reference XYZ.
+For `paper_pr14_5`, the paper models, ablation, Nemotron and Qwen3.8-27B received the [original drawing](paper/inputs/paper_pr14_5.png). GPT-6.2 Astra received the [drawing with the Pd–O contact indicated](../../data/png/paper_pr14_5.png). All are scored against the same reference XYZ.

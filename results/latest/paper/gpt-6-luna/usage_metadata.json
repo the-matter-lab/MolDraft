@@ -1,0 +1,5 @@
+{
+  "cost_usd": 4.59,
+  "cost_basis": "provider-reported usage per model call from the session checkpoints, official list prices of 2026-10-07 (OFFICIAL_PRICES: long-context and cache-write rates included)",
+  "reasoning_effort": "high"
+}

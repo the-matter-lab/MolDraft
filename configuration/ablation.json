@@ -1,0 +1,14 @@
+{
+  "model": "gpt-6.1-sol",
+  "reasoning": {
+    "effort": "high"
+  },
+  "tools": [
+    "view_png_file",
+    "bash_kernel"
+  ],
+  "question_count": 300,
+  "max_llm_calls": 100,
+  "image_input": "view_png_file returns PNG images; question and system prompt unchanged",
+  "tool_profile": "png-bash"
+}

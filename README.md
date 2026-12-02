@@ -8,9 +8,9 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2611.25041">Paper (arXiv)</a> ·
-  <a href="https://the-matter-lab.github.io/MolDraft-data/">Leaderboard</a> ·
-  <a href="https://the-matter-lab.github.io/MolDraft-data/blog/">Research blog</a> ·
-  <a href="https://the-matter-lab.github.io/MolDraft-data/data_300_new.html">2D Data Gallery</a> ·
+  <a href="https://the-matter-lab.github.io/MolDraft/">Leaderboard</a> ·
+  <a href="https://the-matter-lab.github.io/MolDraft/blog/">Research blog</a> ·
+  <a href="https://the-matter-lab.github.io/MolDraft/data_300_new.html">2D Data Gallery</a> ·
   <a href="https://github.com/the-matter-lab/MolDraft/archive/refs/heads/main.zip">Download release</a> ·
   <a href="#citation">Citation</a>
 </p>
@@ -28,12 +28,10 @@ The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated
 | Paper results | [Nine models and the two-tool ablation, 3,000 attempts](results/latest/paper) |
 | Additional models | [GPT-6.2 Astra, Nemotron and Qwen3.8-27B, 900 attempts](results/latest/additional) |
 | Latest complete results | [3,900 per-molecule results](results/latest/per_case.csv) and [release manifest](results/latest/manifest.json) |
-| Original session archive | [Answer index](results/final_results/answer_index.csv), [per-model records](results/final_results), and [combined verdicts](results/final_results/verification_2700.json) |
-| Original ablation sessions | [Two-tool records](results/two_tool_ablation), [four-tool GPT-6.1 Sol baseline](results/final_results/gpt-6.1-sol), and [per-molecule comparison](results/two_tool_ablation/eval/comparison.csv) |
-| Prompts and model settings | [Main run settings](configuration) and [ablation run configuration](results/two_tool_ablation/eval/run_config.json) |
+| Prompts and model settings | [Main run settings](configuration) and [ablation run configuration](configuration/ablation.json) |
 | Manuscript analysis | [Paper metrics](results/latest/paper/analysis) |
 
-The manuscript archive includes 2,605 main answers, 300 ablation answers, and all 3,000 session transcripts. Attempts without an answer count as failures.
+Attempts without an answer count as failures.
 
 ## Quick start
 
@@ -119,7 +117,7 @@ Use `run.json` to find the anonymous case ID for a particular molecule. The loca
 
 ## Sources and rights
 
-The [2D Data Gallery](https://the-matter-lab.github.io/MolDraft-data/data_300_new.html) shows sources for each drawing and reference structure. The same records are in the [dataset bibliography](data/REFERENCES.md) and [per-molecule provenance table](data/references.tsv). See [source notices](SOURCE_NOTICES.md) for attribution and licence terms.
+The [2D Data Gallery](https://the-matter-lab.github.io/MolDraft/data_300_new.html) shows sources for each drawing and reference structure. The same records are in the [dataset bibliography](data/REFERENCES.md) and [per-molecule provenance table](data/references.tsv). See [source notices](SOURCE_NOTICES.md) for attribution and licence terms.
 
 The original MolDraft software and its documentation are released under the [MIT License](LICENSE). Dataset drawings and coordinates retain their source-specific terms. External dependencies retain their own licences.
 

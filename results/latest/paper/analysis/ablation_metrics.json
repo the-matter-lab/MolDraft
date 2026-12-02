@@ -74,8 +74,10 @@
   "baseline_cost_note": "Retains the archived two-decimal total used in main Results.",
   "inputs_sha256": {
     "results/latest/paper/gpt-6.1-sol/verification.json": "5bbe2835aa48e7b398de472bca98547d6654dda8f5bffcbb9794663806492adf",
-    "results/latest/paper/gpt-6.1-sol_png_bash/verification.json": "765485e38344cf45e10961371c9a1d61b7f04126aa5be07f294c403170db2168",
-    "results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
-    "results/two_tool_ablation/eval/comparison.csv": "94e585e5fb740775ec7f31cad58b38b1b6d73fe1750366b21f4ee7e9810a8bd5"
+    "results/latest/paper/gpt-6.1-sol_png_bash/verification.json": "765485e38344cf45e10961371c9a1d61b7f04126aa5be07f294c403170db2168"
+  },
+  "archived_resource_inputs_sha256": {
+    "https://github.com/the-matter-lab/MolDraft/blob/d4499ae0a6ae54229b799ee283622ea469d4f00c/results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
+    "https://github.com/the-matter-lab/MolDraft/blob/d4499ae0a6ae54229b799ee283622ea469d4f00c/results/two_tool_ablation/eval/comparison.csv": "94e585e5fb740775ec7f31cad58b38b1b6d73fe1750366b21f4ee7e9810a8bd5"
   }
 }

@@ -27,7 +27,7 @@ SITE = HERE.parent / "docs" if DATA_REPO else HERE / "site"
 TEMPLATES = HERE / "templates"
 META = HERE / "models_meta.json"
 LATEST = Path("results/latest")
-SITE_SCORES = Path("website/latest_scores.json")
+
 
 Z95 = 1.959963984540054
 SOURCE_ORDER = ["vsepr", "np", "literature"]
@@ -66,70 +66,30 @@ def as_bool(s: str) -> bool:
 
 def load_inputs():
     if DATA_REPO is None:
-        raise SystemExit("Pass --data-repo pointing to the public MolDraft v18 data checkout.")
-    release = json.loads((DATA_REPO / "results/final_results/release-v18.json").read_text())
-    if release.get("version") != "v18" or release.get("current_verifier_version") != "moldraft.stereochemistry/v18":
-        raise SystemExit("The website requires the v18 data release and verifier.")
+        raise SystemExit("Pass --data-repo pointing to the MolDraft checkout.")
     with (DATA_REPO / "data/index.csv").open(newline="") as handle:
         index = list(csv.DictReader(handle))
     assert len(index) == 300 and len({row["id"] for row in index}) == 300
-    settings = json.loads((DATA_REPO / "configuration/models.json").read_text())
-    metrics = json.loads((DATA_REPO / "analysis/results_metrics.json").read_text())
+    metrics = json.loads((DATA_REPO / LATEST / "paper/analysis/results_metrics.json").read_text())
     meta = json.loads(META.read_text())
-    return release, index, settings, metrics, meta
+    return index, metrics, meta
 
 
 def is_pass(row):
     return bool(row["overall_pass"]) and not row["verifier_error"]
 
 
-def load_supplemental_runs(release, settings):
-    runs = {}
-    for path in sorted((DATA_REPO / "website/supplemental_runs").glob("*.json")):
-        run = json.loads(path.read_text())
-        model = run["model"]
-        assert model == path.stem and model not in release["models"] and model not in runs
-        assert run["verifier"]["schema"] == release["current_verifier_version"]
-        assert run["verifier"]["mappa_commit"] == release["atom_mapper_commit"]
-        assert set(run["tools"]) == set(settings["tools"])
-        assert run["attempts_per_molecule"] == settings["attempts_per_molecule"]
-        assert run["max_input_tokens_per_call"] <= run["pricing"]["short_context_limit"]
-
-        token_fields = ("input_tokens", "cached_tokens", "output_tokens", "model_calls")
-        totals = {key: sum(row[key] for row in run["rows"]) for key in token_fields}
-        assert totals == run["usage_totals"]
-        prices = {key: decimal.Decimal(str(value))
-                  for key, value in run["pricing"]["usd_per_million"].items()}
-        costs = []
-        for row in run["rows"]:
-            assert 0 <= row["cached_tokens"] <= row["input_tokens"]
-            uncached = row["input_tokens"] - row["cached_tokens"]
-            costs.append((uncached * prices["uncached_input"] + row["cached_tokens"] * prices["cached_input"]
-                          + row["output_tokens"] * prices["output"]) / 1_000_000)
-        runs[model] = (path, run, totals, costs)
-    return runs
-
-
 def build_doc() -> dict:
-    release, index, settings, metrics, meta = load_inputs()
+    index, metrics, meta = load_inputs()
     categories = {row["id"]: row["category"] for row in index}
-    efforts = {row["id"]: row["reasoning_effort"] for row in settings["models"]}
-    supplemental = load_supplemental_runs(release, settings)
     latest_path = DATA_REPO / LATEST / "manifest.json"
     latest = json.loads(latest_path.read_text())
-    site_path = DATA_REPO / SITE_SCORES
-    site_scores = json.loads(site_path.read_text()) if site_path.is_file() else None
-    if site_scores and site_scores["published_date"] > latest["published_date"]:
-        assert set(site_scores["models"]) == set(latest["models"])
-        latest_path, latest = site_path, site_scores
-    else:
-        site_scores = None
     verifier = latest["verifier"]
     assert latest["n_molecules"] == len(index)
     assert latest["leaderboard_models"] == sum(m["cohort"] == "leaderboard" for m in latest["models"].values())
     assert latest["n_attempts"] == sum(m["attempts"] for m in latest["models"].values())
     assert latest["n_pass"] == sum(m["passed"] for m in latest["models"].values())
-    source_paths = [str(latest_path.relative_to(DATA_REPO)), "release.json", "data/index.csv", "configuration/models.json", "configuration/user_prompt.txt", "analysis/results_metrics.json"]
+    source_paths = [str(latest_path.relative_to(DATA_REPO)), "release.json", "data/index.csv", "configuration/models.json", "configuration/user_prompt.txt", "results/latest/paper/analysis/results_metrics.json"]
     meta["benchmark"]["prompt"] = (DATA_REPO / "configuration/user_prompt.txt").read_text().strip()
     scores_by_model = {}
     source_sizes = Counter(categories.values())
@@ -137,58 +97,38 @@ def build_doc() -> dict:
     latest_models = [m for m, row in latest["models"].items() if row["cohort"] == "leaderboard"]
     for model in latest_models:
         mm = meta["models"][model]
-        date = None
-        if model in supplemental:
-            path, run, tokens, cost_rows = supplemental[model]
-            usage = run["rows"]
-            cost = float(round(sum(cost_rows), 2))
-            cost_basis = run["pricing"]["basis"]
-            effort = run["reasoning_effort"]
-            date = run["evaluated_date"]
-            source_paths.append(str(path.relative_to(DATA_REPO)))
-        elif model in release["models"]:
-            folder = DATA_REPO / "results/final_results" / model
-            summary = json.loads((folder / "summary.json").read_text())
-            with (folder / "per_case.csv").open(newline="") as handle:
-                usage = list(csv.DictReader(handle))
-            tokens, cost, cost_basis = summary["tokens"], float(summary["cost_usd"]), summary["cost_basis"]
-            cost_rows = [float(row["cost_usd"]) for row in usage]
-            effort = efforts[model]
-            source_paths.extend(str((folder / name).relative_to(DATA_REPO))
-                                for name in ("summary.json", "per_case.csv"))
-        else:
-            folder = DATA_REPO / "results/v20" / model
-            run = json.loads((folder / "run.json").read_text())
-            with (folder / "usage.csv").open(newline="") as handle:
-                usage = list(csv.DictReader(handle))
-            tokens = {key: sum(int(row[key]) for row in usage)
-                      for key in ("input_tokens", "output_tokens", "cached_tokens", "model_calls")}
-            cost, cost_rows, cost_basis = None, [], run["cost_basis"]
-            effort, date = run["reasoning_effort"], run["evaluated_date"]
-            source_paths.extend(str((folder / name).relative_to(DATA_REPO)) for name in ("run.json", "usage.csv"))
+        folder = (DATA_REPO / latest["models"][model]["path"]).parent
+        run = json.loads((folder / "usage_metadata.json").read_text())
+        with (folder / "usage.csv").open(newline="") as handle:
+            usage = list(csv.DictReader(handle))
+        tokens = {key: sum(int(row[key]) for row in usage)
+                  for key in ("input_tokens", "output_tokens", "cached_tokens", "model_calls")}
+        cost = float(run["cost_usd"]) if run["cost_usd"] is not None else None
+        cost_rows = [float(row["cost_usd"]) for row in usage if row["cost_usd"]]
+        effort, date, cost_basis = run["reasoning_effort"], run.get("evaluated_date"), run["cost_basis"]
+        source_paths.extend(str((folder / name).relative_to(DATA_REPO)) for name in ("usage_metadata.json", "usage.csv"))
         assert len(usage) == len(index) and {row["name"] for row in usage} == set(categories)
         score = latest["models"][model]
-        if site_scores is None:
-            score_file = DATA_REPO / score["path"]
-            verification = json.loads(score_file.read_text())
-            source_paths.append(str(score_file.relative_to(DATA_REPO)))
-            rows = verification["rows"]
-            assert len(rows) == len(index) and {row["name"] for row in rows} == set(categories)
-            assert {row["verifier_version"] for row in rows} == {verifier["schema"]}
-            assert verification["verifier"] == verifier and verification["result_set"] == latest["result_set"]
-            passed = sum(is_pass(row) for row in rows)
-            assert passed == verification["n_pass"] == score["passed"]
-            resolution = {row["name"]: is_pass(row) for row in rows}
-            source_passes = Counter(categories[name] for name, ok in resolution.items() if ok)
-            bin_passes = {}
-            for label in metrics["total_atoms"]:
-                low, high = map(int, label.split("--"))
-                bin_passes[label] = sum(resolution[row["id"]] for row in index
-                                        if low <= int(row["total_atoms"]) <= high)
-            score = dict(score, flags=Counter(row["flag"] for row in rows), atom_bins=bin_passes,
-                         by_source={key: source_passes[SOURCE_CATEGORIES[key]] for key in SOURCE_ORDER},
-                         verifier_errors=sum(bool(row["verifier_error"]) for row in rows),
-                         aam_pass=sum(bool(row.get("aam_pass")) for row in rows))
+        score_file = DATA_REPO / score["path"]
+        verification = json.loads(score_file.read_text())
+        source_paths.append(str(score_file.relative_to(DATA_REPO)))
+        rows = verification["rows"]
+        assert len(rows) == len(index) and {row["name"] for row in rows} == set(categories)
+        assert {row["verifier_version"] for row in rows} == {verifier["schema"]}
+        assert verification["verifier"] == verifier and verification["result_set"] == latest["result_set"]
+        passed = sum(is_pass(row) for row in rows)
+        assert passed == verification["n_pass"] == score["passed"]
+        resolution = {row["name"]: is_pass(row) for row in rows}
+        source_passes = Counter(categories[name] for name, ok in resolution.items() if ok)
+        bin_passes = {}
+        for label in metrics["total_atoms"]:
+            low, high = map(int, label.split("--"))
+            bin_passes[label] = sum(resolution[row["id"]] for row in index
+                                    if low <= int(row["total_atoms"]) <= high)
+        score = dict(score, flags=Counter(row["flag"] for row in rows), atom_bins=bin_passes,
+                     by_source={key: source_passes[SOURCE_CATEGORIES[key]] for key in SOURCE_ORDER},
+                     verifier_errors=sum(bool(row["verifier_error"]) for row in rows),
+                     aam_pass=sum(bool(row.get("aam_pass")) for row in rows))
         scores_by_model[model] = score
         passed, errors, flags = score["passed"], score["verifier_errors"], Counter(score["flags"])
         assert passed == flags["ok"] and sum(flags.values()) == 300
@@ -198,7 +138,7 @@ def build_doc() -> dict:
         lo, hi = wilson(passed, 300)
         token_rows = [int(row["input_tokens"]) + int(row["output_tokens"]) for row in usage]
         inp, out, cached = (int(tokens[key]) for key in ["input_tokens", "output_tokens", "cached_tokens"])
-        if model in release["models"]:
+        if score["group"] == "paper":
             assert math.isclose(cost / 300, metrics["resources"][model]["cost"], abs_tol=1e-10)
             assert math.isclose((inp + out) / 300, metrics["resources"][model]["tokens"], abs_tol=1e-8)
         by_source = {}
@@ -509,7 +449,7 @@ def check_site() -> int:
         if any(e.get("verifier_version") != version or e["n"] != 300 for e in doc["entries"]):
             problems.append("all model results must use the same verifier and denominator 300")
         if {key: value["n"] for key, value in doc["sources"].items()} != {"vsepr": 59, "np": 70, "literature": 171}:
-            problems.append("website source categories do not match v18")
+            problems.append("website source categories do not match the dataset")
         if len(doc["benchmark"]["verifier"]["gates"]) != 3 or doc["benchmark"]["verifier"].get("geometry_blind"):
             problems.append("website must describe all three checks")
         if DATA_REPO:
@@ -582,7 +522,7 @@ def main() -> int:
     ap.add_argument("--check-only", action="store_true", help="only run the checks")
     ap.add_argument("--template", type=Path, help="render this template instead of templates/index.html")
     ap.add_argument("--out-html", type=Path, help="write the rendered page here instead of site/index.html")
-    ap.add_argument("--data-repo", type=Path, help="MolDraft v18 data checkout")
+    ap.add_argument("--data-repo", type=Path, help="MolDraft data checkout")
     ap.add_argument("--site-dir", type=Path, help="static output directory")
     args = ap.parse_args()
     if args.data_repo:
