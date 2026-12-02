@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Introducing MolDraft · MolDraft</title>
-  <meta name="description" content="A benchmark for AI agents that build 3D molecules from chemical drawings. Explore ten model results, two worked examples and the verifier behind each score.">
+  <meta name="description" content="A benchmark for AI agents that build 3D molecules from chemical drawings. Explore twelve model results, two worked examples and the verifier behind each score.">
   <meta property="og:title" content="Introducing MolDraft">
   <meta property="og:description" content="Inside MolDraft, a benchmark of 300 chemical drawings, and the verifier behind its scores.">
   <meta property="og:type" content="article">
-  <meta property="og:image" content="https://the-matter-lab.github.io/MolDraft-data/assets/demo/coordination-poster.png">
+  <meta property="og:image" content="https://the-matter-lab.github.io/MolDraft/assets/demo/coordination-poster.png">
   <link rel="icon" href="../assets/moldraft-logo.png">
   <link rel="stylesheet" href="../fonts/google-sans-code.css">
   <link rel="stylesheet" href="article.css?v=announcement1">
@@ -24,7 +24,7 @@
     <p class="subtitle">Can an AI agent turn a chemical drawing into a molecule you could simulate?</p>
   </header>
   <article>
-    <p>We’re releasing MolDraft, a benchmark that gives an AI agent one chemical drawing and asks for the three-dimensional coordinates of every atom, down to the last hydrogen. Across 300 drawings, the best of ten models built the depicted molecule 230 times.</p>
+    <p>We’re releasing MolDraft, a benchmark that gives an AI agent one chemical drawing and asks for the three-dimensional coordinates of every atom, down to the last hydrogen. Across 300 drawings, the best of the nine models in the paper built the depicted molecule 255 times.</p>
     <p>A figure in a chemistry paper can convey a great deal in a few pen strokes. To start a simulation from that figure, a chemist has to unpack the shorthand, add the missing hydrogens and put each atom on the correct side of its neighbours. Read a solid wedge as a dashed one and the simulation can end up describing a different stereoisomer. MolDraft measures how much of that work an agent can do and lets you inspect each structure it submits.</p>
     <nav class="sections" aria-label="Article sections"><a href="#results">Results</a><a href="#motivation">Motivation</a><a href="#task">Benchmark</a><a href="#examples">Examples</a><a href="#verification">Verifier</a><a href="#next">Future possibilities</a></nav>
 
@@ -33,19 +33,21 @@
       <figure class="scores">
         <figcaption>Share of the 300 drawings each model solved</figcaption>
         <ol>
-          <li><span>GPT-6.2 Astra</span><span class="track" aria-hidden="true"><i style="width:76.7%"></i></span><strong>76.7%</strong></li>
-          <li><span>GPT-6 Astra</span><span class="track" aria-hidden="true"><i style="width:76.0%"></i></span><strong>76.0%</strong></li>
-          <li><span>GPT-6.1 Sol</span><span class="track" aria-hidden="true"><i style="width:71.3%"></i></span><strong>71.3%</strong></li>
-          <li><span>Claude Opus 5</span><span class="track" aria-hidden="true"><i style="width:57.7%"></i></span><strong>57.7%</strong></li>
-          <li><span>Claude Fable 5.1</span><span class="track" aria-hidden="true"><i style="width:54.0%"></i></span><strong>54.0%</strong></li>
-          <li><span>Claude Opus 5.5</span><span class="track" aria-hidden="true"><i style="width:54.0%"></i></span><strong>54.0%</strong></li>
-          <li><span>Qwen3.8-Max</span><span class="track" aria-hidden="true"><i style="width:46.7%"></i></span><strong>46.7%</strong></li>
-          <li><span>GPT-6 Sol</span><span class="track" aria-hidden="true"><i style="width:45.7%"></i></span><strong>45.7%</strong></li>
-          <li><span>Kimi K3</span><span class="track" aria-hidden="true"><i style="width:42.7%"></i></span><strong>42.7%</strong></li>
-          <li><span>GPT-6 Luna</span><span class="track" aria-hidden="true"><i style="width:25.0%"></i></span><strong>25.0%</strong></li>
+          <li><span>GPT-6.2 Astra</span><span class="track" aria-hidden="true"><i style="width:87.7%"></i></span><strong>87.7%</strong></li>
+          <li><span>GPT-6 Astra</span><span class="track" aria-hidden="true"><i style="width:85.0%"></i></span><strong>85.0%</strong></li>
+          <li><span>GPT-6.1 Sol</span><span class="track" aria-hidden="true"><i style="width:80.7%"></i></span><strong>80.7%</strong></li>
+          <li><span>Claude Opus 5</span><span class="track" aria-hidden="true"><i style="width:65.0%"></i></span><strong>65.0%</strong></li>
+          <li><span>Claude Opus 5.5</span><span class="track" aria-hidden="true"><i style="width:63.7%"></i></span><strong>63.7%</strong></li>
+          <li><span>Claude Fable 5.1</span><span class="track" aria-hidden="true"><i style="width:60.0%"></i></span><strong>60.0%</strong></li>
+          <li><span>GPT-6 Sol</span><span class="track" aria-hidden="true"><i style="width:52.3%"></i></span><strong>52.3%</strong></li>
+          <li><span>Qwen3.8-Max</span><span class="track" aria-hidden="true"><i style="width:50.0%"></i></span><strong>50.0%</strong></li>
+          <li><span>Kimi K3</span><span class="track" aria-hidden="true"><i style="width:47.7%"></i></span><strong>47.7%</strong></li>
+          <li><span>GPT-6 Luna</span><span class="track" aria-hidden="true"><i style="width:26.3%"></i></span><strong>26.3%</strong></li>
+          <li><span>Qwen3.8-27B</span><span class="track" aria-hidden="true"><i style="width:7.7%"></i></span><strong>7.7%</strong></li>
+          <li><span>Nemotron 3.5 Super VL</span><span class="track" aria-hidden="true"><i style="width:4.0%"></i></span><strong>4.0%</strong></li>
         </ol>
       </figure>
-      <p>Each model had one attempt per drawing with the same four tools. Missing files and verification timeouts count as failures. GPT-6 Astra led the nine models in the paper with 228 passes. GPT-6.2 Astra reached 230 in the November 20 leaderboard update. <a href="../#leaderboard">Explore the full results.</a></p>
+      <p>Each model had one attempt per drawing with the same four tools. Missing files and verification timeouts count as failures. GPT-6 Astra led the nine models in the paper with 255 passes (85.0%). Among the three additional models on the public leaderboard, GPT-6.2 Astra led with 263 passes (87.7%). <a href="../#leaderboard">Explore the full results.</a></p>
     </section>
 
     <section aria-labelledby="motivation">
@@ -59,7 +61,7 @@
       <h3>What the agent receives</h3>
       <p>Our Estructural agent gets one PNG and a short instruction to build the molecule and save it as <code>answer.xyz</code>. It can inspect the drawing, run code in a shell, view the 3D model it has built and optimize coordinates with constraints. It gets up to 100 model calls, with the internet and the reference structure out of reach. The final XYZ file lists an element and three coordinates per atom.</p>
       <h3 id="difficulty">Where the task gets harder</h3>
-      <p>Across the nine models in the paper, mean success fell from 65% on drawings with 18–51 atoms to 38% on those with 108–202 atoms, counting hydrogens. Size and chemistry vary together in this collection. All nine models solved just 29 of the same drawings.</p>
+      <p>Across the nine models in the paper, mean success fell from 68.7% on drawings with 18–51 atoms to 42.8% on those with 108–202 atoms, counting hydrogens. Size and chemistry vary together in this collection. All nine models solved 30 of the same drawings.</p>
     </section>
 
     <section aria-labelledby="examples">
@@ -71,7 +73,7 @@
         <div><h3>Input drawing</h3><img src="../assets/demo/coordination-input.png" alt="Two ruthenium centres connected by two bridging chlorides in a chemical drawing."></div>
         <div><h3>GPT-6 Astra’s submitted structure</h3><img id="demo-animation" src="../assets/demo/coordination-poster.png" data-poster="../assets/demo/coordination-poster.png" data-animation="../assets/demo/coordination-rotation.gif" alt="Rotating view of the verified 102-atom structure of the same complex."><button id="demo-motion" type="button" hidden>Play rotation</button></div>
       </div>
-      <figcaption>The model received the drawing on the left. The rotation shows its submitted coordinates, including the hydrogens. <a href="https://doi.org/10.1021/acs.organomet.6c00104">Source of the complex</a> · <a href="https://github.com/the-matter-lab/MolDraft-data/blob/main/website/demo/source.json">Files behind the animation</a></figcaption>
+      <figcaption>The model received the drawing on the left. The rotation shows its submitted coordinates, including the hydrogens. <a href="https://doi.org/10.1021/acs.organomet.6c00104">Source of the complex</a> · <a href="https://github.com/the-matter-lab/MolDraft/blob/main/website/demo/source.json">Files behind the animation</a></figcaption>
     </figure>
       <h3 id="error">One carbon in malayamycin A</h3>
       <p>GPT-6.1 Sol identified four of the six stereocentres in this natural product. Unsure how to read two bold bonds, it built all four possible combinations and picked the one with the lowest calculated energy. The drawing had already specified which one to build.</p>
@@ -279,9 +281,9 @@
   url = {https://arxiv.org/abs/2611.25041}
 }</code></pre></details>
       <details class="reading"><summary>Sources and verification records</summary><ul>
-        <li><a href="https://github.com/the-matter-lab/MolDraft-data/blob/main/benchmark/VERIFICATION.md">MolDraft scoring rules and tolerances</a></li>
+        <li><a href="https://github.com/the-matter-lab/MolDraft/blob/main/benchmark/VERIFICATION.md">MolDraft scoring rules and tolerances</a></li>
         <li><a href="https://arxiv.org/abs/2611.25052">MAPPA atom-mapping paper</a></li>
-        <li>Ruthenium verdicts for <a href="https://github.com/the-matter-lab/MolDraft-data/blob/bffe2b06b422b929d5bd19c7fdda16ff0ac2a9ef/results/final_results/gpt-6-astra/per_case.csv?plain=1#L192">GPT-6 Astra</a> and <a href="https://github.com/the-matter-lab/MolDraft-data/blob/bffe2b06b422b929d5bd19c7fdda16ff0ac2a9ef/results/final_results/qwen3.8-max/per_case.csv?plain=1#L192">Qwen3.8-Max</a></li>
+        <li>Ruthenium verdicts for <a href="https://github.com/the-matter-lab/MolDraft/blob/main/results/latest/paper/per_case.csv?plain=1#L1905">GPT-6 Astra</a> and <a href="https://github.com/the-matter-lab/MolDraft/blob/main/results/latest/paper/per_case.csv?plain=1#L1911">Qwen3.8-Max</a></li>
       </ul></details>
     </section>
   </article>

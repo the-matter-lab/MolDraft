@@ -292,6 +292,8 @@ def render_gallery(doc: dict) -> None:
             publications[int(match[1])] = link[0].rstrip(".,") if link else None
     image_dir = SITE / "gallery-images"
     image_dir.mkdir(exist_ok=True)
+    reference_dir = SITE / "gallery-references"
+    reference_dir.mkdir(exist_ok=True)
     groups, links = [], []
     for key in SOURCE_ORDER:
         source = doc["sources"][key]
@@ -302,12 +304,16 @@ def render_gallery(doc: dict) -> None:
                 continue
             filename = f"drawing-{position:03d}.png"
             shutil.copyfile(DATA_REPO / "data" / row["image"], image_dir / filename)
-            image_url = f"gallery-images/{filename}"
+            image_url = f"gallery-images/{filename}?v={sha256(image_dir / filename)[:12]}"
+            xyz = reference_dir / f"drawing-{position:03d}.xyz"
+            shutil.copyfile(DATA_REPO / "data" / row["reference"], xyz)
+            xyz_url = f"gallery-references/{xyz.name}?v={sha256(xyz)[:12]}"
             atoms = int(row["total_atoms"])
             cards.append(
                 f'      <li><a class="gallery-card" href="{image_url}">'
                 f'<img src="{image_url}" alt="2D drawing {position}, {label.lower()}" loading="lazy" decoding="async">'
                 f'<span>{atoms} atoms</span></a>'
+                f'<a class="gallery-xyz" href="{xyz_url}" download>Reference XYZ</a>'
                 + gallery_sources(provenance[row["id"]], publications, bibliography_url)
                 + '</li>'
             )
@@ -483,6 +489,15 @@ def check_site() -> int:
                 problems.append(f"{gallery.name} references missing file: {ref}")
         if len({ref for ref in parser.refs if ref.startswith("gallery-images/")}) != 300:
             problems.append("gallery must link all 300 original drawings")
+        if DATA_REPO:
+            with (DATA_REPO / "data/index.csv").open(newline="") as handle:
+                for index, row in enumerate(csv.DictReader(handle), start=1):
+                    for folder, ext, key in (("gallery-images", "png", "image"),
+                                             ("gallery-references", "xyz", "reference")):
+                        asset = f"{folder}/drawing-{index:03d}.{ext}"
+                        source = DATA_REPO / "data" / row[key]
+                        if asset not in parser.refs or not (SITE / asset).exists() or sha256(SITE / asset) != sha256(source):
+                            problems.append(f"gallery entry differs from released data: {asset}")
     else:
         problems.append(f"{gallery.name} missing")
     # Leak scan over every text file shipped.
@@ -495,7 +510,7 @@ def check_site() -> int:
                     problems.append(f"{f.relative_to(SITE)}: leak pattern {pat.pattern!r} matched {m.group(0)!r}")
     # Nothing but the expected file types.
     for f in SITE.rglob("*"):
-        if f.is_file() and f.name != ".nojekyll" and f.suffix.lower() not in {".html", ".css", ".js", ".json", ".svg", ".woff2", ".png", ".gif", ".webm", ".ico", ".txt", ".md", ".webmanifest"}:
+        if f.is_file() and f.name != ".nojekyll" and not (f.parent == SITE / "gallery-references" and f.suffix == ".xyz") and f.suffix.lower() not in {".html", ".css", ".js", ".json", ".svg", ".woff2", ".png", ".gif", ".webm", ".ico", ".txt", ".md", ".webmanifest"}:
             problems.append(f"unexpected file type shipped: {f.relative_to(SITE)}")
     if problems:
         print("CHECK FAILED:")
