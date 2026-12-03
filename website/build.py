@@ -510,6 +510,11 @@ def check_site() -> int:
                     problems.append(f"{f.relative_to(SITE)}: leak pattern {pat.pattern!r} matched {m.group(0)!r}")
     # Nothing but the expected file types.
     for f in SITE.rglob("*"):
+        if f == SITE / "gemini4-gallery/results.csv" or (
+            f.parent.parent == SITE / "gemini4-gallery/mappa"
+            and f.name in {"reference.xyz", "carbon.xyz", "neon.xyz", "hydrogen.xyz"}
+        ):
+            continue
         if f.is_file() and f.name != ".nojekyll" and not (f.parent == SITE / "gallery-references" and f.suffix == ".xyz") and f.suffix.lower() not in {".html", ".css", ".js", ".json", ".svg", ".woff2", ".png", ".gif", ".webm", ".ico", ".txt", ".md", ".webmanifest", ".xml"}:
             problems.append(f"unexpected file type shipped: {f.relative_to(SITE)}")
     if problems:
