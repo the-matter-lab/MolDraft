@@ -74,7 +74,7 @@ vsepr_tierC_trigonal_planar_DENRAQ,VSEPR-curated,png/vsepr_tierC_trigonal_planar
 vsepr_tierC_trigonal_planar_PIJKOI,VSEPR-curated,png/vsepr_tierC_trigonal_planar_PIJKOI.png,xyz/vsepr_tierC_trigonal_planar_PIJKOI.xyz,31,12,CSD PIJKOI
 vsepr_tierC_trigonal_planar_YOSSII,VSEPR-curated,png/vsepr_tierC_trigonal_planar_YOSSII.png,xyz/vsepr_tierC_trigonal_planar_YOSSII.xyz,79,30,CSD YOSSII
 vsepr_tierC_trigonal_planar_YUDVIF,VSEPR-curated,png/vsepr_tierC_trigonal_planar_YUDVIF.png,xyz/vsepr_tierC_trigonal_planar_YUDVIF.xyz,69,24,CSD YUDVIF
-np_ginkgolide_b,natural-product,png/np_ginkgolide_b.png,xyz/np_ginkgolide_b.xyz,54,30,PubChem CID 11973122
+np_ginkgolide_b,natural-product,png/np_ginkgolide_b.png,xyz/np_ginkgolide_b.xyz,54,30,PubChem CID 6324617
 np_chlorodysinosin_a,natural-product,png/np_chlorodysinosin_a.png,xyz/np_chlorodysinosin_a.xyz,87,44,PubChem CID 16079152
 np_cholesterol,natural-product,png/np_cholesterol.png,xyz/np_cholesterol.xyz,74,28,PubChem CID 5997
 np_cortistatin_a,natural-product,png/np_cortistatin_a.png,xyz/np_cortistatin_a.xyz,71,35,PubChem CID 11561907
@@ -134,7 +134,7 @@ vsepr_tierB_trigonal_pyramidal_cod_7132025_Sn85,VSEPR-curated,png/vsepr_tierB_tr
 vsepr_tierC_trigonal_pyramidal_cod_7028634_Tl48,VSEPR-curated,png/vsepr_tierC_trigonal_pyramidal_cod_7028634_Tl48.png,xyz/vsepr_tierC_trigonal_pyramidal_cod_7028634_Tl48.xyz,84,44,COD 7028634
 vsepr_tierC_trigonal_pyramidal_cod_7103222_In42,VSEPR-curated,png/vsepr_tierC_trigonal_pyramidal_cod_7103222_In42.png,xyz/vsepr_tierC_trigonal_pyramidal_cod_7103222_In42.xyz,66,32,COD 7103222
 np_zaragozic_acid_c,natural-product,png/np_zaragozic_acid_c.png,xyz/np_zaragozic_acid_c.xyz,104,54,PubChem CID 11814656
-np_sarain_a,natural-product,png/np_sarain_a.png,xyz/np_sarain_a.xyz,87,37,PubChem CID 101603871
+np_sarain_a,natural-product,png/np_sarain_a.png,xyz/np_sarain_a.xyz,87,37,C20 epimer of archived Sarain A reference (source CID 101603871)
 np_pactamycin,natural-product,png/np_pactamycin.png,xyz/np_pactamycin.xyz,78,40,PubChem CID 5289124
 np_u_106305,natural-product,png/np_u_106305.png,xyz/np_u_106305.xyz,71,30,PubChem CID 10669141
 np_nominine,natural-product,png/np_nominine.png,xyz/np_nominine.xyz,49,22,PubChem CID 11961129
@@ -159,7 +159,7 @@ np_trifarienol_b,natural-product,png/np_trifarienol_b.png,xyz/np_trifarienol_b.x
 np_malayamycin_a,natural-product,png/np_malayamycin_a.png,xyz/np_malayamycin_a.xyz,42,24,PubChem CID 9819404
 np_punctatin_a,natural-product,png/np_punctatin_a.png,xyz/np_punctatin_a.xyz,42,18,PubChem CID 101101
 np_kinamycin_f,natural-product,png/np_kinamycin_f.png,xyz/np_kinamycin_f.xyz,41,27,PubChem CID 135618571
-np_morphine,natural-product,png/np_morphine.png,xyz/np_morphine.xyz,40,21,PubChem CID 5288826
+np_morphine,natural-product,png/np_morphine.png,xyz/np_morphine.xyz,40,21,Drawing enantiomer of PubChem CID 5288826
 np_gymnomitrol,natural-product,png/np_gymnomitrol.png,xyz/np_gymnomitrol.xyz,40,16,PubChem CID 14109432
 np_tetrodotoxin,natural-product,png/np_tetrodotoxin.png,xyz/np_tetrodotoxin.xyz,39,22,PubChem CID 11174599
 shot_du8_2,literature,png/shot_du8_2.png,xyz/shot_du8_2.xyz,88,40,DU8 / 2
@@ -184,7 +184,7 @@ shot_rost61_m121,literature,png/shot_rost61_m121.png,xyz/shot_rost61_m121.xyz,71
 shot_rost61_m53,literature,png/shot_rost61_m53.png,xyz/shot_rost61_m53.xyz,67,32,ROST61 / m53
 shot_rost61_m147,literature,png/shot_rost61_m147.png,xyz/shot_rost61_m147.xyz,67,28,ROST61 / m147
 shot_rost61_m144,literature,png/shot_rost61_m144.png,xyz/shot_rost61_m144.xyz,67,23,ROST61 / m144
-shot_rost61_m26,literature,png/shot_rost61_m26.png,xyz/shot_rost61_m26.xyz,64,30,ROST61 / m26
+shot_rost61_m26,literature,png/shot_rost61_m26.png,xyz/shot_rost61_m26.xyz,64,30,"ROST61 / m26, substrate O trans to Cl"
 shot_rost61_m39,literature,png/shot_rost61_m39.png,xyz/shot_rost61_m39.xyz,63,23,ROST61 / m39
 shot_rost61_m72,literature,png/shot_rost61_m72.png,xyz/shot_rost61_m72.xyz,60,30,ROST61 / m72
 shot_rost61_m98,literature,png/shot_rost61_m98.png,xyz/shot_rost61_m98.xyz,60,29,ROST61 / m98
@@ -208,7 +208,7 @@ shot_om_PMC12977057_2,literature,png/shot_om_PMC12977057_2.png,xyz/shot_om_PMC12
 shot_om_PMC12326349_vi,literature,png/shot_om_PMC12326349_vi.png,xyz/shot_om_PMC12326349_vi.xyz,117,51,PMC12326349 / vi
 shot_om_PMC12326349_ii,literature,png/shot_om_PMC12326349_ii.png,xyz/shot_om_PMC12326349_ii.xyz,117,51,"PMC12326349 / ii, drawing-derived reference"
 shot_om_PMC12326349_i,literature,png/shot_om_PMC12326349_i.png,xyz/shot_om_PMC12326349_i.xyz,117,51,PMC12326349 / i
-shot_om_PMC12326349_iii,literature,png/shot_om_PMC12326349_iii.png,xyz/shot_om_PMC12326349_iii.xyz,117,51,PMC12326349 / iii
+shot_om_PMC12326349_iii,literature,png/shot_om_PMC12326349_iii.png,xyz/shot_om_PMC12326349_iii.xyz,117,51,"PMC12326349 / iii, axial MeCN–Ni–GaCp*"
 shot_om_PMC12326349_v,literature,png/shot_om_PMC12326349_v.png,xyz/shot_om_PMC12326349_v.xyz,117,51,PMC12326349 / v
 shot_om_PMC12892316_4,literature,png/shot_om_PMC12892316_4.png,xyz/shot_om_PMC12892316_4.xyz,155,66,PMC12892316 / 4
 shot_om_PMC12308804_xylcpticubr,literature,png/shot_om_PMC12308804_xylcpticubr.png,xyz/shot_om_PMC12308804_xylcpticubr.xyz,91,43,PMC12308804 / xylcpticubr

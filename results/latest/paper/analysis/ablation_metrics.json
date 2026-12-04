@@ -8,9 +8,9 @@
     "output_tokens": 1444785,
     "model_calls": 3356,
     "n": 300,
-    "passed": 242,
+    "passed": 258,
     "verifier_errors": 0,
-    "rate_pct": 80.66666666666667,
+    "rate_pct": 86.0,
     "total_tokens": 24544586,
     "uncached_input_tokens": 3360708,
     "cost_usd": 23.14,
@@ -30,9 +30,9 @@
     "output_tokens": 1758648,
     "model_calls": 3176,
     "n": 300,
-    "passed": 234,
+    "passed": 256,
     "verifier_errors": 1,
-    "rate_pct": 78.0,
+    "rate_pct": 85.33333333333333,
     "total_tokens": 23680986,
     "uncached_input_tokens": 3830239,
     "cost_usd": 27.056167899999927,
@@ -50,12 +50,12 @@
     "uncached_input_tokens": 13.97119297481364,
     "output_tokens": 21.723855106469124
   },
-  "rate_change_percentage_points": -2.6666666666666665,
+  "rate_change_percentage_points": -0.6666666666666714,
   "paired": {
-    "both_pass": 219,
-    "four_only": 23,
-    "two_only": 15,
-    "neither_pass": 43
+    "both_pass": 238,
+    "four_only": 20,
+    "two_only": 18,
+    "neither_pass": 24
   },
   "system_prompt_sha256": [
     "02279ad83cdefb5353968480035a1b22b6587a7998aaf62db580bbc9e21a31ca"
@@ -73,11 +73,9 @@
   },
   "baseline_cost_note": "Retains the archived two-decimal total used in main Results.",
   "inputs_sha256": {
-    "results/latest/paper/gpt-6.1-sol/verification.json": "5bbe2835aa48e7b398de472bca98547d6654dda8f5bffcbb9794663806492adf",
-    "results/latest/paper/gpt-6.1-sol_png_bash/verification.json": "765485e38344cf45e10961371c9a1d61b7f04126aa5be07f294c403170db2168"
-  },
-  "archived_resource_inputs_sha256": {
-    "https://github.com/the-matter-lab/MolDraft/blob/d4499ae0a6ae54229b799ee283622ea469d4f00c/results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
-    "https://github.com/the-matter-lab/MolDraft/blob/d4499ae0a6ae54229b799ee283622ea469d4f00c/results/two_tool_ablation/eval/comparison.csv": "94e585e5fb740775ec7f31cad58b38b1b6d73fe1750366b21f4ee7e9810a8bd5"
+    "results/latest/paper/gpt-6.1-sol/verification.json": "2bccf3599e44504c13786d75846a2bbb355e1b8d50db461af1887ac92f05028a",
+    "results/latest/paper/gpt-6.1-sol_png_bash/verification.json": "6829d58328f4f5e82800a076cb6cfe09070b8445a88cbe62bd133dd37c34af2b",
+    "results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
+    "results/two_tool_ablation/eval/comparison.csv": "94e585e5fb740775ec7f31cad58b38b1b6d73fe1750366b21f4ee7e9810a8bd5"
   }
 }

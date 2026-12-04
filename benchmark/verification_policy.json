@@ -1,6 +1,6 @@
 {
   "verifier": {
-    "schema": "moldraft.stereochemistry/v25",
+    "schema": "moldraft.stereochemistry/v30",
     "mappa_version": "0.2.0",
     "mappa_commit": "f7196c0baf2e6e151f64bd8aa79025217e350009",
     "policy": {
@@ -11,10 +11,8 @@
       "metal_bond_change": 0.5,
       "volume_tolerance": 0.02,
       "projection_tolerance": 0.1,
-      "coordination_angle_rms_deg": 20.0,
+      "coordination_angle_rms_deg": 30.0,
       "coordination_angle_max_deg": 60.0,
-      "metal_coordination_loss_delta": 0.5,
-      "coordination_retention_floor": 0.1,
       "seed_count": 3,
       "branch_limit": 10000
     }

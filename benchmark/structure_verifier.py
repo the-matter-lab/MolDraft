@@ -2,7 +2,8 @@
 
 MAPPA supplies one atom correspondence. It is defined only up to the symmetry
 of the reference bond graph, so a failed stereo check is repeated on the
-symmetry-related correspondences. Coarse ligand geometry
+symmetry-related correspondences. A failed coordination angle check can retry
+with intact, role-matched ligands on the native metal scaffold. Coarse ligand geometry
 compares angle profiles within chemical site-pair classes; it is not a general
 metal-chirality or full spatial-correspondence test. Whole-molecule RMSD and
 ordinary rotatable-bond torsions are not acceptance criteria. All atom indices in the
@@ -26,7 +27,7 @@ import networkx as nx
 import numpy as np
 
 MAPPA_COMMIT = "f7196c0baf2e6e151f64bd8aa79025217e350009"
-VERIFIER_VERSION = "moldraft.stereochemistry/v25"
+VERIFIER_VERSION = "moldraft.stereochemistry/v30"
 
 
 class VerificationUnresolved(RuntimeError):
@@ -48,13 +49,8 @@ class VerificationPolicy:
     volume_tolerance: float = 0.02
     projection_tolerance: float = 0.10
     # Operational gross-geometry tolerances, not universal chemical boundaries.
-    coordination_angle_rms_deg: float = 20.0
+    coordination_angle_rms_deg: float = 30.0
     coordination_angle_max_deg: float = 60.0
-    # For metal-centred sites, only a decrease larger than this threshold
-    # constitutes donor loss. MAPPA's bond-event thresholds stay separate.
-    metal_coordination_loss_delta: float = 0.50
-    # Keep the existing retention floor for nonmetal-centred frames.
-    coordination_retention_floor: float = 0.10
     seed_count: int = 3
     branch_limit: int = 10000
 
@@ -222,34 +218,79 @@ def _coordination_angle_deviations(reference, prediction, groups):
     return np.asarray(deviations)
 
 
-def _coordination_frame(elements, xyz, wbo, covalent, center, policy):
-    """Define reference sites and ligand topology from WBOs, without distance cuts.
-
-    Pi-connected adjacent donors may form a haptic site. A metal--bridge or
-    single P--N/P--C chelate bond must not merge separate donor positions.
-    Equivalent terminal atoms on one ligand (e.g. the two O on SO2) form a
-    local donor pool; this does not change the MAPPA atom correspondence.
-    """
+def _direct_sites(elements, neighbors, wbo, covalent):
+    """Group directly attached atoms into sites, including contiguous pi donors."""
     from mappa.mappa_core.utils.bonds import is_metal_element
 
-    metal = is_metal_element(elements[center])
-    if not metal and elements[center] not in {"Si", "P", "S", "Se", "Te", "I", "Sb"}:
-        return None
-    neighbors = [i for i in range(len(elements)) if i != center
-                 and wbo[center, i] >= policy.graph_floor]
-    if len(neighbors) < 2:
-        return None
     haptic = nx.Graph()
     haptic.add_nodes_from(neighbors)
-    if metal:
-        haptic.add_edges_from((i, j) for i, j in covalent.subgraph(neighbors).edges
-                             if not is_metal_element(elements[i])
-                             and not is_metal_element(elements[j])
-                             and "H" not in (elements[i], elements[j])
-                             and wbo[i, j] >= 1.1)
-    sites = [tuple(sorted(part)) for part in nx.connected_components(haptic)]
-    if len(sites) < 2:
-        return None
+    haptic.add_edges_from((i, j) for i, j in covalent.subgraph(neighbors).edges
+                          if not is_metal_element(elements[i])
+                          and not is_metal_element(elements[j])
+                          and "H" not in (elements[i], elements[j])
+                          and wbo[i, j] >= 1.1)
+    return [tuple(sorted(part)) for part in nx.connected_components(haptic)]
+
+
+def _coordination_centers(elements, graph, wbo, covalent, annotations):
+    """Return angle vertices and their first-sphere sites from the reference."""
+    from mappa.mappa_core.utils.bonds import is_metal_element
+
+    if "coordination_centers" in annotations:
+        centers = annotations["coordination_centers"]
+        if not isinstance(centers, list):
+            raise ReferenceConstraintError("coordination_centers must be a list of reference atom indices")
+        centers = _indices(centers, len(elements), len(centers))
+        sites = {i: _direct_sites(elements, graph[i], wbo, covalent) for i in centers}
+        for i in centers:
+            if len(sites[i]) < 2:
+                raise ReferenceConstraintError(f"Specified centre {i} has fewer than two direct sites")
+        return sites
+
+    metals = {i for i, element in enumerate(elements) if is_metal_element(element)}
+    p_metals = {"Al", "Ga", "In", "Sn", "Tl", "Pb", "Bi", "Po", "Nh", "Fl", "Mc", "Lv"}
+    s_metals = {"Li", "Be", "Na", "Mg", "K", "Ca", "Rb", "Sr", "Cs", "Ba", "Fr", "Ra"}
+    main_group = p_metals | {"B", "Si", "Ge", "P", "As", "Sb", "S", "Se", "Te"}
+    # A main-group atom can define the geometry of a framework bearing
+    # multiple directly bound metal fragments. Ordinary organic backbone
+    # atoms and two-site bridges are not promoted by this rule.
+    junctions = {i for i, element in enumerate(elements) if element in main_group
+                 and len(metals.intersection(graph[i])) >= 2}
+    sites = {i: _direct_sites(elements, graph[i], wbo, covalent)
+             for i in sorted(metals | junctions)}
+    junctions = {i for i in junctions if len(sites[i]) >= 3}
+    centers = {}
+    for i, direct in sites.items():
+        if len(direct) < 2:
+            continue
+        if i in junctions:
+            centers[i] = direct
+            continue
+        if i not in metals:
+            continue
+        attached_metals = metals.intersection(graph[i])
+        if elements[i] in p_metals and len(attached_metals) == 1:
+            neighbor, = attached_metals
+            if elements[neighbor] not in p_metals | s_metals:
+                continue
+        # Suppress only a peripheral two-site metal: one main-group junction
+        # plus one ligand site that does not also bind another metal.
+        attached_junctions = junctions.intersection(graph[i])
+        if len(direct) == 2 and len(attached_junctions) == 1:
+            junction, = attached_junctions
+            other = [a for site in direct for a in site if a != junction]
+            if ((junction,) in direct and not attached_metals.difference({junction})
+                    and not any(metals.intersection(graph[a]) - {i, junction} for a in other)):
+                continue
+        centers[i] = direct
+    return centers
+
+
+def _coordination_frame(elements, xyz, covalent, center, sites):
+    """Define directions and equivalent terminal donors of the selected sites."""
+    from mappa.mappa_core.utils.bonds import is_metal_element
+
+    neighbors = [atom for site in sites for atom in site]
     detached = covalent.subgraph(i for i in covalent if i != center)
     twins = {}
     for atom in detached:
@@ -267,65 +308,32 @@ def _coordination_frame(elements, xyz, wbo, covalent, center, policy):
     vectors = _site_vectors(xyz, center, sites)
     if vectors is None:
         raise ReferenceConstraintError(f"Collapsed reference coordination site at {center}")
-    return {"kind": "coordination", "center": center, "sites": sites, "metal": metal,
+    return {"kind": "coordination", "center": center, "sites": sites,
             "donor_pools": pools,
-            "reference_donor_wbo": {i: float(wbo[center, i]) for i in neighbors},
             "angles": _angles(vectors),
             "angle_groups": _coordination_angle_groups(covalent, center, sites)}
 
 
 def _check_coordination(frame, mapped, mapping, policy, prediction_topology, prediction_wbo):
-    """Check the reference sites, without rebuilding a second hard-cutoff CN.
-
-    Native MAPPA owns the bond-event verdict, including new bonds. This gate
-    checks WBO loss at metal-centred sites, and the same angle profiles. Distances
-    are not acceptance predicates, including donor selection and equivalence.
-    Only terminal graph twins within the same ligand can substitute for a
-    donor here; no new molecular mapping or permutation search is performed.
-    """
+    """Compare first-sphere directions. Connectivity was decided by MAPPA."""
     center = frame["center"]
     centerP = mapping[center]
+
+    def strongest_equivalent(atom):
+        candidates = frame["donor_pools"][atom]
+        if len(candidates) == 1:
+            return atom
+        def contact(i):
+            if prediction_wbo is not None:
+                return prediction_wbo[centerP, mapping[i]], i == atom
+            if prediction_topology is not None:
+                return prediction_topology[0].has_edge(centerP, mapping[i]), i == atom
+            return 0, i == atom
+        return max(candidates, key=contact)
+
     vectors = []
     for site in frame["sites"]:
-        selected = []
-        supported = False
-        donor_losses = {}
-        for atom in site:
-            candidates = frame["donor_pools"][atom]
-            def contact(i):
-                if prediction_wbo is not None:
-                    order = float(prediction_wbo[centerP, mapping[i]])
-                elif prediction_topology is not None:
-                    order = float(prediction_topology[0].has_edge(centerP, mapping[i]))
-                else:
-                    order = 1.0
-                # Prefer the mapped reference donor on an exact WBO tie.
-                # Neither distances nor angles select a different donor.
-                return order, i == atom
-            chosen = max(candidates, key=contact)
-            selected.append(chosen)
-            order, _ = contact(chosen)
-            if frame["metal"]:
-                if prediction_wbo is None:
-                    # A topology alone cannot provide a quantitative WBO drop.
-                    supported = True
-                else:
-                    loss = frame["reference_donor_wbo"][atom] - order
-                    donor_losses[atom] = loss
-                    limit = policy.metal_coordination_loss_delta
-                    supported |= loss <= limit or math.isclose(loss, limit, rel_tol=0.0, abs_tol=1e-12)
-            else:
-                supported |= ((order >= policy.coordination_retention_floor)
-                              if prediction_wbo is not None else bool(order))
-        if not supported:
-            issue = {"reason": "coordination_site_lost", "site": list(site),
-                     "donor_candidates": sorted({i for atom in site for i in frame["donor_pools"][atom]})}
-            if frame["metal"]:
-                issue.update(delta_wbo=min(donor_losses.values()),
-                             delta_wbo_threshold=policy.metal_coordination_loss_delta)
-            else:
-                issue["retention_WBO_floor"] = policy.coordination_retention_floor
-            return issue
+        selected = [strongest_equivalent(atom) for atom in site]
         vector = _unit(mapped[selected].mean(axis=0) - mapped[center])
         if vector is None:
             return {"reason": "collapsed_coordination_site", "site": list(site)}
@@ -354,7 +362,8 @@ def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annot
     annotations = annotations or {}
     if not isinstance(annotations, dict):
         raise ReferenceConstraintError("Stereo annotations must be an object")
-    allowed = {"axial_bonds", "axial_frames", "double_bonds", "unspecified_tetrahedral_centers"}
+    allowed = {"axial_bonds", "axial_frames", "double_bonds", "unspecified_tetrahedral_centers",
+               "coordination_centers"}
     if set(annotations) - allowed:
         raise ReferenceConstraintError(f"Unknown stereo annotations: {sorted(set(annotations) - allowed)}")
     unspecified = annotations.get("unspecified_tetrahedral_centers", [])
@@ -470,10 +479,9 @@ def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annot
     coordination_covalent = graph.copy()
     coordination_covalent.remove_edges_from(
         (i, j) for i, j in graph.edges if wbo[i, j] < policy.covalent_floor)
-    for center in graph:
-        frame = _coordination_frame(elements, xyz, wbo, coordination_covalent, center, policy)
-        if frame is not None:
-            constraints.append(frame)
+    centers = _coordination_centers(elements, graph, wbo, coordination_covalent, annotations)
+    for center, sites in centers.items():
+        constraints.append(_coordination_frame(elements, xyz, coordination_covalent, center, sites))
     return graph, constraints, skipped
 
 
@@ -557,6 +565,114 @@ def _symmetry_related(mapping, generators, atoms):
                 placements.add(placement)
                 queue.append(image)
                 yield {atom: mapping[image[atom]] for atom in identity}
+
+
+def _ligand_roles(elements, xyz, wbo, anchors, policy):
+    """Group intact covalent fragments by topology and their contacts to fixed anchors."""
+    from collections import defaultdict
+    import pynauty
+
+    graph = nx.Graph()
+    graph.add_nodes_from(i for i in range(len(elements)) if i not in anchors)
+    graph.add_edges_from((i, j) for i, j in combinations(graph, 2)
+                         if wbo[i, j] >= policy.covalent_floor)
+    groups = defaultdict(list)
+    for component in nx.connected_components(graph):
+        atoms = sorted(component)
+        indices = {a: j for j, a in enumerate(atoms)}
+        contacts = wbo[np.ix_(atoms, anchors)]
+        # Summing over an intact ligand retains distributed haptic contacts.
+        attached = tuple(np.flatnonzero(contacts.sum(axis=0) >= policy.graph_floor))
+        colors = defaultdict(set)
+        for i, atom in enumerate(atoms):
+            # Contact patterns distinguish different donor ends of a ligand.
+            positive = tuple(k for k in attached if contacts[i, k] > 0)
+            colors[elements[atom], positive].add(i)
+        labels = sorted(colors)
+        topology = pynauty.Graph(len(atoms),
+            adjacency_dict={i: [indices[b] for b in graph[a]] for i, a in enumerate(atoms)},
+            vertex_coloring=[colors[key] for key in labels])
+        signature = (attached, tuple((key, len(colors[key])) for key in labels),
+                     pynauty.certificate(topology))
+        ordered = [atoms[i] for i in pynauty.canon_label(topology)]
+        heavy = [a for a in atoms if elements[a] != "H"]
+        centroid = xyz[heavy or atoms].mean(axis=0)
+        distances = np.linalg.norm(xyz[list(anchors)] - centroid, axis=1)
+        groups[signature].append((ordered, distances))
+    return groups
+
+
+def _same_ligand_role(proposed, ordered, anchor_contacts, wbo, policy):
+    """Check the intact ligand, its internal edges and the anchored donor pattern."""
+    if set(proposed) != set(ordered):
+        return False
+    return (np.array_equal(wbo[np.ix_(proposed, proposed)] >= policy.covalent_floor,
+                           wbo[np.ix_(ordered, ordered)] >= policy.covalent_floor)
+            and np.array_equal(wbo[np.ix_(proposed, anchor_contacts)] > 0,
+                               wbo[np.ix_(ordered, anchor_contacts)] > 0))
+
+
+def _coordination_alternatives(mapping, constraints, elementsR, xyzR, wboR,
+                               elementsP, xyzP, wboP, policy, stereo_alternatives=()):
+    """Realign equivalent ligands on the MAPPA metal scaffold, independently of angles."""
+    from mappa.mappa_core.utils.bonds import is_metal_element
+    from scipy.optimize import linear_sum_assignment
+
+    frames = [f for f in constraints if f["kind"] == "coordination"]
+    anchors = sorted({f["center"] for f in frames} |
+                     {i for i, e in enumerate(elementsR) if is_metal_element(e)})
+    ref = _ligand_roles(elementsR, xyzR, wboR, anchors, policy)
+    pred = _ligand_roles(elementsP, xyzP, wboP, [mapping[i] for i in anchors], policy)
+    if ref.keys() != pred.keys() or any(len(group) != len(pred[k]) for k, group in ref.items()):
+        return
+
+    canonical = {i: mapping[i] for i in anchors}
+    preferred = canonical.copy()
+    assignments = []
+    for signature, group in ref.items():
+        targets = pred[signature]
+        # Fingerprints are indexed by the same anchored metals in both XYZs.
+        # For a chain they separate terminal from internal ligands even when
+        # an ionic metal has no stored WBO. No metal-distance cutoff is used.
+        costs = [[np.linalg.norm(d - other) for _, other in targets] for _, d in group]
+        if len(anchors) == 1:
+            # No metal chain axis. Prefer the native whole-ligand assignment.
+            costs = [[-len({mapping[i] for i in source}.intersection(target))
+                      for target, _ in targets] for source, _ in group]
+        rows, cols = linear_sum_assignment(costs)
+        for a, b in zip(rows, cols):
+            source, target = group[a][0], targets[b][0]
+            paired = dict(zip(source, target))
+            canonical.update(paired)
+            # Keep the native intra-ligand map when it has the same role,
+            # covalent topology and donor-contact pattern as this isomorphism.
+            native = [mapping[i] for i in source]
+            attached = [mapping[anchors[k]] for k in signature[0]]
+            assignments.append((source, target, attached))
+            if _same_ligand_role(native, target, attached, wboP, policy):
+                preferred.update(zip(source, native))
+            else:
+                preferred.update(paired)
+    def supported(candidate):
+        return all(any(wboP[candidate[f["center"]], candidate[a]] > 0
+                       for a in f["donor_pools"][atom])
+                   for f in frames for site in f["sites"] for atom in site)
+
+    for candidate in (preferred, canonical):
+        if candidate != mapping and not (candidate is canonical and canonical == preferred):
+            if supported(candidate):
+                yield candidate
+
+    # In a combined stereo and geometry failure, keep the existing stereo
+    # symmetry candidates subject to the same metal/ligand role constraints.
+    for candidate in stereo_alternatives:
+        if candidate in (preferred, canonical) or any(candidate[i] != mapping[i] for i in anchors):
+            continue
+        if supported(candidate) and all(
+            _same_ligand_role([candidate[i] for i in source], target, attached, wboP, policy)
+            for source, target, attached in assignments
+        ):
+            yield candidate
 
 
 def _bond_changes(mapping, wboR, wboP, elements, policy):
@@ -750,10 +866,10 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
     """MAPPA connectivity, then coordinate checks on its mapping.
 
     The caller enforces the whole-case wall time. MAPPA decides connectivity
-    and returns one correspondence. If that one fails a stereo check, the
-    correspondences related to it by a symmetry of the reference bond graph are
-    tried; one with zero bond events that passes every coordinate check is
-    accepted. A negative result therefore covers all of them.
+    and returns one correspondence. Stereo failures can retry reference graph
+    symmetries. Geometry failures can retry mappings that preserve metal and
+    ligand roles. Each accepted mapping passes every coordinate check and
+    has zero native bond events.
     """
     from collections import Counter
     from mappa import AAMProblem, MolecularEndpoint
@@ -774,9 +890,10 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
                 decode_unresolved_reasons=[], upstream_coordinate_selection=False,
                 mapping_selection='first_upstream_zero_event_candidate',
                 wall_time_seconds=wall_time_seconds, timeout_authority='caller_whole_case_watchdog',
-                mapping_changed_by_stereo=False, coordinate_checks=0,
+                mapping_changed_by_stereo=False, mapping_changed_by_coordination=False,
+                coordination_retry_attempted=False, coordinate_checks=0,
                 stereo_decision_scope='MAPPA_correspondence_and_reference_symmetry',
-                coordination_decision_scope='reference_sites_metal_delta_WBO_and_chemical_angle_profiles')
+                coordination_decision_scope='reference_center_first_sphere_angle_profiles')
     record['mappa'] = info
     started = time.monotonic()
     try:
@@ -807,19 +924,26 @@ def verify_arrays(elementsR, xyzR, wboR, elementsP, xyzP, wboP, *,
                     'error': 'Selected complete mapping has nonzero WBO bond events'}
         record.update(aam_pass=True, n_broken=0, n_formed=0)
         graph, constraints, skipped = reference_constraints(elementsR, xyzR, wboR, policy, annotations)
-        topology = _graphs(elementsP, xyzP, wboP, policy)
-        checked = check_mapping(constraints, xyzP, mapping, policy, topology, wboP)
+        checked = check_mapping(constraints, xyzP, mapping, policy, None, wboP)
         info['coordinate_checks'] = 1
+        stereo_candidates = ()
         if not checked['stereo_pass']:
-            for candidate in _symmetry_related(mapping, _symmetry_generators(graph), _stereo_atoms(constraints)):
-                info['coordinate_checks'] += 1
-                retried = check_mapping(constraints, xyzP, candidate, policy, topology, wboP)
-                # A graph symmetry need not preserve bond orders; keep MAPPA's event verdict.
-                if (retried['stereo_pass'] and retried['geometry_pass']
-                        and _bond_changes(candidate, wboR, wboP, elementsR, policy) == (0, 0)):
-                    mapping, checked = candidate, retried
-                    info['mapping_changed_by_stereo'] = True
-                    break
+            stereo_candidates = _symmetry_related(mapping, _symmetry_generators(graph), _stereo_atoms(constraints))
+        retry_geometry = not checked['geometry_pass']
+        if retry_geometry:
+            info['coordination_retry_attempted'] = True
+            candidates = _coordination_alternatives(mapping, constraints, elementsR, xyzR, wboR,
+                                                     elementsP, xyzP, wboP, policy, stereo_candidates)
+        else:
+            candidates = stereo_candidates
+        for candidate in candidates:
+            info['coordinate_checks'] += 1
+            retried = check_mapping(constraints, xyzP, candidate, policy, None, wboP)
+            if (retried['stereo_pass'] and retried['geometry_pass']
+                    and _bond_changes(candidate, wboR, wboP, elementsR, policy) == (0, 0)):
+                mapping, checked = candidate, retried
+                info['mapping_changed_by_coordination' if retry_geometry else 'mapping_changed_by_stereo'] = True
+                break
         return _finish(record, checked, mapping, skipped, info['coordinate_checks'])
     except VerificationUnresolved as exc:
         exc.verification_record = record

@@ -19,7 +19,7 @@ MolDraft benchmarks how well multimodal language models build 3D molecular struc
 
 ## Dataset and results
 
-The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated structures, 70 natural products, and 171 literature structures. The **latest complete results** cover **12 models** with **1,890 of 3,600 attempts passing**. GPT-6.2 Astra leads with **263/300 (87.67%)**. The PNG-and-Bash ablation resolves **234/300** molecules, compared with **242/300** for the four-tool GPT-6.1 Sol setup.
+The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated structures, 70 natural products, and 171 literature structures. The **latest complete results** cover **12 models** with **2,035 of 3,600 attempts passing**. GPT-6.2 Astra leads with **279/300 (93.00%)**. The PNG-and-Bash ablation resolves **256/300** molecules, compared with **258/300** for the four-tool GPT-6.1 Sol setup.
 
 | What you need | Where to find it |
 | --- | --- |
@@ -85,7 +85,7 @@ python -m benchmark verify --run work/gpt-6.1-sol --workers 4
 
 The default agent exposes `view_png_file`, `view_molecule`, `constraint_xtb`, and `bash_kernel`. Add `--profile png-bash` to the generation command to run the two-tool ablation in a fresh output directory. The runner uses the deposited prompts, reasoning levels, one attempt per molecule and at most 100 model calls per attempt. Endpoint behavior and sampling can affect newly generated answers. The deposited results remain the record of the published runs.
 
-Scoring uses v25. The batch verifier gives each case 300 seconds and retries timeouts with a 900-second limit. The `verify` command writes `eval/verification.json` and `eval/per_case.csv` inside the run directory. Every attempt is in the denominator, including missing answers and verifier failures. A limited run is a subset check. See the [verification method](benchmark/VERIFICATION.md) and [recorded policy](benchmark/verification_policy.json).
+Scoring uses the current verifier. The batch verifier gives each case 300 seconds and retries timeouts with a 900-second limit. The `verify` command writes `eval/verification.json` and `eval/per_case.csv` inside the run directory. Every attempt is in the denominator, including missing answers and verifier failures. A limited run is a subset check. See the [verification method](benchmark/VERIFICATION.md) and [recorded policy](benchmark/verification_policy.json).
 
 You can also score your own reference/answer pair without calling a model:
 

@@ -1,8 +1,8 @@
 {
-  "result_set": "moldraft.latest/v25-20261201",
-  "published_date": "2026-12-01",
+  "result_set": "moldraft.latest/v30-20261203",
+  "published_date": "2026-12-03",
   "verifier": {
-    "schema": "moldraft.stereochemistry/v25",
+    "schema": "moldraft.stereochemistry/v30",
     "mappa_version": "0.2.0",
     "mappa_commit": "f7196c0baf2e6e151f64bd8aa79025217e350009",
     "policy": {
@@ -13,44 +13,42 @@
       "metal_bond_change": 0.5,
       "volume_tolerance": 0.02,
       "projection_tolerance": 0.1,
-      "coordination_angle_rms_deg": 20.0,
+      "coordination_angle_rms_deg": 30.0,
       "coordination_angle_max_deg": 60.0,
-      "metal_coordination_loss_delta": 0.5,
-      "coordination_retention_floor": 0.1,
       "seed_count": 3,
       "branch_limit": 10000
     }
   },
   "n_molecules": 300,
   "n_attempts": 3900,
-  "n_pass": 2124,
+  "n_pass": 2291,
   "leaderboard_models": 12,
   "models": {
     "claude-fable-5-1": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 180,
+      "passed": 190,
       "flags": {
-        "wrong_stereo": 26,
-        "ok": 180,
+        "wrong_stereo": 27,
+        "ok": 190,
         "no_answer": 8,
         "wrong_mol": 52,
-        "wrong_geometry": 32,
+        "wrong_geometry": 21,
         "verification_unresolved": 2
       },
       "verifier_errors": 2,
       "aam_pass": 238,
       "by_source": {
-        "vsepr": 40,
-        "np": 47,
-        "literature": 93
+        "np": 46,
+        "literature": 100,
+        "vsepr": 44
       },
       "atom_bins": {
-        "18--51": 41,
-        "52--66": 38,
-        "67--80": 40,
+        "18--51": 40,
+        "52--66": 41,
+        "67--80": 43,
         "81--107": 32,
-        "108--202": 29
+        "108--202": 34
       },
       "path": "results/latest/paper/claude-fable-5-1/verification.json",
       "group": "paper"
@@ -58,28 +56,29 @@
     "claude-opus-5": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 195,
+      "passed": 214,
       "flags": {
-        "ok": 195,
+        "ok": 214,
         "no_answer": 25,
+        "wrong_stereo": 9,
         "wrong_mol": 30,
-        "wrong_geometry": 39,
-        "align_timeout": 3,
-        "wrong_stereo": 8
+        "wrong_geometry": 19,
+        "align_timeout": 2,
+        "verification_unresolved": 1
       },
       "verifier_errors": 3,
       "aam_pass": 242,
       "by_source": {
-        "vsepr": 40,
-        "np": 59,
-        "literature": 96
+        "np": 58,
+        "literature": 110,
+        "vsepr": 46
       },
       "atom_bins": {
-        "18--51": 41,
-        "52--66": 44,
-        "67--80": 46,
-        "81--107": 35,
-        "108--202": 29
+        "18--51": 42,
+        "52--66": 46,
+        "67--80": 51,
+        "81--107": 36,
+        "108--202": 39
       },
       "path": "results/latest/paper/claude-opus-5/verification.json",
       "group": "paper"
@@ -87,27 +86,27 @@
     "claude-opus-5-5": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 191,
+      "passed": 210,
       "flags": {
-        "ok": 191,
+        "ok": 210,
         "wrong_stereo": 13,
         "wrong_mol": 48,
-        "wrong_geometry": 45,
+        "wrong_geometry": 26,
         "verification_unresolved": 3
       },
       "verifier_errors": 3,
       "aam_pass": 249,
       "by_source": {
-        "vsepr": 40,
         "np": 61,
-        "literature": 90
+        "literature": 101,
+        "vsepr": 48
       },
       "atom_bins": {
-        "18--51": 49,
-        "52--66": 44,
-        "67--80": 44,
-        "81--107": 30,
-        "108--202": 24
+        "18--51": 50,
+        "52--66": 47,
+        "67--80": 47,
+        "81--107": 32,
+        "108--202": 34
       },
       "path": "results/latest/paper/claude-opus-5-5/verification.json",
       "group": "paper"
@@ -115,28 +114,28 @@
     "gpt-6-astra": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 255,
+      "passed": 266,
       "flags": {
-        "ok": 255,
-        "wrong_stereo": 9,
+        "ok": 266,
+        "wrong_stereo": 7,
         "wrong_mol": 12,
-        "wrong_geometry": 21,
         "verification_unresolved": 2,
+        "wrong_geometry": 12,
         "align_timeout": 1
       },
       "verifier_errors": 3,
       "aam_pass": 285,
       "by_source": {
-        "vsepr": 52,
-        "np": 62,
-        "literature": 141
+        "np": 64,
+        "literature": 149,
+        "vsepr": 53
       },
       "atom_bins": {
         "18--51": 56,
-        "52--66": 51,
-        "67--80": 55,
-        "81--107": 46,
-        "108--202": 47
+        "52--66": 52,
+        "67--80": 57,
+        "81--107": 48,
+        "108--202": 53
       },
       "path": "results/latest/paper/gpt-6-astra/verification.json",
       "group": "paper"
@@ -144,30 +143,30 @@
     "gpt-6-luna": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 79,
+      "passed": 88,
       "flags": {
         "wrong_mol": 155,
-        "ok": 79,
+        "ok": 88,
         "wrong_stereo": 18,
         "verification_unresolved": 12,
         "align_timeout": 13,
-        "wrong_geometry": 18,
         "pred_xtb_failed": 4,
+        "wrong_geometry": 9,
         "no_answer": 1
       },
       "verifier_errors": 29,
       "aam_pass": 115,
       "by_source": {
-        "vsepr": 29,
         "np": 24,
-        "literature": 26
+        "literature": 31,
+        "vsepr": 33
       },
       "atom_bins": {
-        "18--51": 23,
+        "18--51": 24,
         "52--66": 20,
-        "67--80": 17,
-        "81--107": 11,
-        "108--202": 8
+        "67--80": 20,
+        "81--107": 14,
+        "108--202": 10
       },
       "path": "results/latest/paper/gpt-6-luna/verification.json",
       "group": "paper"
@@ -175,28 +174,28 @@
     "gpt-6-sol": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 157,
+      "passed": 174,
       "flags": {
         "wrong_mol": 85,
-        "ok": 157,
-        "wrong_stereo": 26,
+        "ok": 174,
+        "wrong_stereo": 25,
         "verification_unresolved": 1,
-        "wrong_geometry": 27,
+        "wrong_geometry": 11,
         "align_timeout": 4
       },
       "verifier_errors": 5,
       "aam_pass": 210,
       "by_source": {
-        "vsepr": 41,
-        "np": 39,
-        "literature": 77
+        "np": 40,
+        "literature": 89,
+        "vsepr": 45
       },
       "atom_bins": {
-        "18--51": 34,
+        "18--51": 36,
         "52--66": 40,
-        "67--80": 35,
-        "81--107": 28,
-        "108--202": 20
+        "67--80": 38,
+        "81--107": 30,
+        "108--202": 30
       },
       "path": "results/latest/paper/gpt-6-sol/verification.json",
       "group": "paper"
@@ -204,26 +203,26 @@
     "gpt-6.1-sol": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 242,
+      "passed": 258,
       "flags": {
-        "ok": 242,
-        "wrong_stereo": 14,
+        "ok": 258,
+        "wrong_stereo": 11,
         "wrong_mol": 20,
-        "wrong_geometry": 24
+        "wrong_geometry": 11
       },
       "verifier_errors": 0,
       "aam_pass": 280,
       "by_source": {
-        "vsepr": 50,
-        "np": 60,
-        "literature": 132
+        "np": 63,
+        "literature": 144,
+        "vsepr": 51
       },
       "atom_bins": {
-        "18--51": 53,
-        "52--66": 49,
-        "67--80": 53,
-        "81--107": 44,
-        "108--202": 43
+        "18--51": 54,
+        "52--66": 50,
+        "67--80": 56,
+        "81--107": 48,
+        "108--202": 50
       },
       "path": "results/latest/paper/gpt-6.1-sol/verification.json",
       "group": "paper"
@@ -231,27 +230,27 @@
     "gpt-6.1-sol_png_bash": {
       "cohort": "ablation",
       "attempts": 300,
-      "passed": 234,
+      "passed": 256,
       "flags": {
-        "ok": 234,
-        "wrong_stereo": 9,
+        "ok": 256,
+        "wrong_stereo": 6,
         "wrong_mol": 23,
-        "wrong_geometry": 33,
+        "wrong_geometry": 14,
         "align_timeout": 1
       },
       "verifier_errors": 1,
       "aam_pass": 276,
       "by_source": {
-        "vsepr": 45,
-        "np": 63,
-        "literature": 126
+        "np": 66,
+        "literature": 141,
+        "vsepr": 49
       },
       "atom_bins": {
-        "18--51": 54,
-        "52--66": 49,
-        "67--80": 52,
-        "81--107": 40,
-        "108--202": 39
+        "18--51": 56,
+        "52--66": 52,
+        "67--80": 55,
+        "81--107": 47,
+        "108--202": 46
       },
       "path": "results/latest/paper/gpt-6.1-sol_png_bash/verification.json",
       "group": "paper"
@@ -259,29 +258,29 @@
     "kimi-k3": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 143,
+      "passed": 152,
       "flags": {
         "wrong_mol": 95,
-        "ok": 143,
+        "ok": 152,
         "no_answer": 18,
         "verification_unresolved": 9,
-        "wrong_stereo": 13,
-        "wrong_geometry": 20,
+        "wrong_stereo": 14,
+        "wrong_geometry": 10,
         "align_timeout": 2
       },
       "verifier_errors": 11,
       "aam_pass": 176,
       "by_source": {
-        "vsepr": 34,
-        "np": 37,
-        "literature": 72
+        "np": 36,
+        "literature": 76,
+        "vsepr": 40
       },
       "atom_bins": {
-        "18--51": 30,
-        "52--66": 30,
-        "67--80": 38,
-        "81--107": 24,
-        "108--202": 21
+        "18--51": 29,
+        "52--66": 34,
+        "67--80": 40,
+        "81--107": 25,
+        "108--202": 24
       },
       "path": "results/latest/paper/kimi-k3/verification.json",
       "group": "paper"
@@ -289,29 +288,29 @@
     "nemotron-3.5-super-vl-120b-a12b": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 12,
+      "passed": 14,
       "flags": {
         "wrong_mol": 239,
-        "ok": 12,
+        "ok": 14,
         "no_answer": 26,
         "verification_unresolved": 13,
-        "wrong_geometry": 5,
+        "wrong_geometry": 3,
         "pred_xtb_failed": 4,
         "wrong_stereo": 1
       },
       "verifier_errors": 17,
       "aam_pass": 18,
       "by_source": {
-        "vsepr": 4,
         "np": 3,
-        "literature": 5
+        "literature": 6,
+        "vsepr": 5
       },
       "atom_bins": {
-        "18--51": 5,
+        "18--51": 6,
         "52--66": 4,
         "67--80": 2,
         "81--107": 1,
-        "108--202": 0
+        "108--202": 1
       },
       "path": "results/latest/additional/nemotron-3.5-super-vl-120b-a12b/verification.json",
       "group": "additional"
@@ -319,30 +318,30 @@
     "qwen3.8-27b": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 23,
+      "passed": 28,
       "flags": {
         "wrong_mol": 221,
         "wrong_stereo": 4,
-        "ok": 23,
+        "ok": 28,
         "verification_unresolved": 9,
         "no_answer": 24,
-        "wrong_geometry": 13,
+        "wrong_geometry": 8,
         "pred_xtb_failed": 5,
         "align_timeout": 1
       },
       "verifier_errors": 15,
       "aam_pass": 40,
       "by_source": {
-        "vsepr": 10,
         "np": 8,
-        "literature": 5
+        "literature": 7,
+        "vsepr": 13
       },
       "atom_bins": {
-        "18--51": 8,
+        "18--51": 11,
         "52--66": 8,
-        "67--80": 4,
+        "67--80": 5,
         "81--107": 1,
-        "108--202": 2
+        "108--202": 3
       },
       "path": "results/latest/additional/qwen3.8-27b/verification.json",
       "group": "additional"
@@ -350,29 +349,29 @@
     "qwen3.8-max": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 150,
+      "passed": 162,
       "flags": {
-        "ok": 150,
+        "ok": 162,
         "wrong_mol": 63,
         "no_answer": 43,
         "verification_unresolved": 7,
-        "wrong_stereo": 9,
-        "wrong_geometry": 23,
+        "wrong_stereo": 10,
+        "wrong_geometry": 10,
         "align_timeout": 5
       },
       "verifier_errors": 12,
       "aam_pass": 182,
       "by_source": {
-        "vsepr": 45,
-        "np": 47,
-        "literature": 58
+        "np": 46,
+        "literature": 67,
+        "vsepr": 49
       },
       "atom_bins": {
         "18--51": 38,
-        "52--66": 36,
-        "67--80": 38,
-        "81--107": 20,
-        "108--202": 18
+        "52--66": 39,
+        "67--80": 40,
+        "81--107": 24,
+        "108--202": 21
       },
       "path": "results/latest/paper/qwen3.8-max/verification.json",
       "group": "paper"
@@ -380,26 +379,26 @@
     "gpt-6.2-astra": {
       "cohort": "leaderboard",
       "attempts": 300,
-      "passed": 263,
+      "passed": 279,
       "flags": {
-        "ok": 263,
-        "wrong_geometry": 21,
+        "ok": 279,
+        "wrong_stereo": 2,
         "wrong_mol": 11,
-        "wrong_stereo": 5
+        "wrong_geometry": 8
       },
       "verifier_errors": 0,
       "aam_pass": 289,
       "by_source": {
-        "vsepr": 52,
-        "np": 62,
-        "literature": 149
+        "np": 65,
+        "literature": 159,
+        "vsepr": 55
       },
       "atom_bins": {
-        "18--51": 56,
-        "52--66": 51,
-        "67--80": 59,
-        "81--107": 51,
-        "108--202": 46
+        "18--51": 57,
+        "52--66": 54,
+        "67--80": 63,
+        "81--107": 54,
+        "108--202": 51
       },
       "path": "results/latest/additional/gpt-6.2-astra/verification.json",
       "group": "additional"
@@ -407,7 +406,7 @@
   },
   "verifier_source": {
     "path": "benchmark/structure_verifier.py",
-    "sha256": "0b7888bf3e00bf3b1945eb6d8ab446151451a63778e8034eb9c9c70ba135dbfb"
+    "sha256": "0f7ea03bbcef3c877aea41f6e7ac31d2ce6a6341960f48bbeb3cdb74f4e74022"
   },
   "stereo_constraints": "data/stereo_constraints.json"
 }
