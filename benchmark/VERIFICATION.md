@@ -32,7 +32,7 @@ of mappings. The result records `coordination_retry_attempted` and
 `mapping_changed_by_coordination`.
 
 The v19 implementation comes from MolDraft-data commit
-`49c97b31b6bfef37c41a1316cb6ba2296ef8e339`. The paper's archived results use v18.
+`49c97b31b6bfef37c41a1316cb6ba2296ef8e339`. The paper results in `results/latest/paper/` use the verifier described here.
 
 The verifier keeps the upstream MAPPA pin at
 `f7196c0baf2e6e151f64bd8aa79025217e350009`: seed_count=3,
