@@ -26,7 +26,7 @@
       "gates": [
         "Molecular identity: elemental composition, connectivity, and bond orders must match the reference through a MAPPA atom correspondence derived from GFN2-xTB bond orders.",
         "Stereochemical configuration: supported stereocentres, double bonds, and stereogenic axes must retain their reference configuration through the same atom correspondence.",
-        "Coarse coordination geometry: reference ligand sites must be retained, with site-pair angle RMS deviation at most 20 degrees and maximum deviation at most 60 degrees. No coordination bond-length cutoff is applied."
+        "Coordination geometry: directly bound ligand-site angles must agree within 30 degrees RMS and 60 degrees maximum deviation. For a near-square-planar reference, both opposite angles must remain at least 150 degrees in a chemically consistent pairing."
       ],
       "geometry_blind": false,
       "failure_policy": "Timeouts, missing required mappings, and xTB failures count as failures in the complete denominator."

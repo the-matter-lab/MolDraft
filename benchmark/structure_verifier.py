@@ -16,7 +16,7 @@ from functools import lru_cache
 from importlib import metadata
 from pathlib import Path
 from urllib.parse import unquote, urlparse
-from itertools import combinations
+from itertools import combinations, permutations
 import json
 import math
 import os
@@ -27,7 +27,7 @@ import networkx as nx
 import numpy as np
 
 MAPPA_COMMIT = "f7196c0baf2e6e151f64bd8aa79025217e350009"
-VERIFIER_VERSION = "moldraft.stereochemistry/v30"
+VERIFIER_VERSION = "moldraft.stereochemistry/v31"
 
 
 class VerificationUnresolved(RuntimeError):
@@ -218,6 +218,32 @@ def _coordination_angle_deviations(reference, prediction, groups):
     return np.asarray(deviations)
 
 
+# Four-site geometry classification, independent of the global RMS/max limits.
+_SQUARE_PLANAR_TOLERANCE_DEG = 30.0
+_TRANS_MIN_DEG = 180.0 - _SQUARE_PLANAR_TOLERANCE_DEG
+
+
+def _square_planar_pairings(angles, groups):
+    """Reference trans pairs and their chemically equivalent assignments."""
+    if angles.shape != (4, 4):
+        return ()
+    pairs = tuple(combinations(range(4), 2))
+    trans = tuple(p for p in pairs if angles[p] >= _TRANS_MIN_DEG - 1e-9)
+    if len(trans) != 2 or set(trans[0]).intersection(trans[1]):
+        return ()
+    if any(abs(angles[p] - 90.0) > _SQUARE_PLANAR_TOLERANCE_DEG + 1e-9
+           for p in pairs if p not in trans):
+        return ()
+    # Preserve the chemical class of every site pair, including chelate bites.
+    classes = {p: i for i, group in enumerate(groups) for p in group}
+    allowed = {trans}
+    for order in permutations(range(4)):
+        permuted = {p: tuple(sorted((order[p[0]], order[p[1]]))) for p in pairs}
+        if all(classes[p] == classes[q] for p, q in permuted.items()):
+            allowed.add(tuple(sorted(permuted[p] for p in trans)))
+    return (trans, *sorted(allowed - {trans}))
+
+
 def _direct_sites(elements, neighbors, wbo, covalent):
     """Group directly attached atoms into sites, including contiguous pi donors."""
     from mappa.mappa_core.utils.bonds import is_metal_element
@@ -308,10 +334,11 @@ def _coordination_frame(elements, xyz, covalent, center, sites):
     vectors = _site_vectors(xyz, center, sites)
     if vectors is None:
         raise ReferenceConstraintError(f"Collapsed reference coordination site at {center}")
+    angles = _angles(vectors)
+    groups = _coordination_angle_groups(covalent, center, sites)
     return {"kind": "coordination", "center": center, "sites": sites,
-            "donor_pools": pools,
-            "angles": _angles(vectors),
-            "angle_groups": _coordination_angle_groups(covalent, center, sites)}
+            "donor_pools": pools, "angles": angles, "angle_groups": groups,
+            "square_planar_pairings": _square_planar_pairings(angles, groups)}
 
 
 def _check_coordination(frame, mapped, mapping, policy, prediction_topology, prediction_wbo):
@@ -338,13 +365,28 @@ def _check_coordination(frame, mapped, mapping, policy, prediction_topology, pre
         if vector is None:
             return {"reason": "collapsed_coordination_site", "site": list(site)}
         vectors.append(vector)
-    values = _coordination_angle_deviations(frame["angles"], _angles(np.array(vectors)),
-                                            frame["angle_groups"])
+    predicted = _angles(np.array(vectors))
+    values = _coordination_angle_deviations(frame["angles"], predicted, frame["angle_groups"])
     rms, maximum = float(np.sqrt(np.mean(values**2))), float(np.max(values))
+    issue = None
     if rms > policy.coordination_angle_rms_deg or maximum > policy.coordination_angle_max_deg:
-        return {"reason": "coordination_angles", "rms_deg": rms, "max_deg": maximum,
-                "comparison": "reference_chemical_site_pair_angle_profiles"}
-    return None
+        issue = {"reason": "coordination_angles", "rms_deg": rms, "max_deg": maximum,
+                 "comparison": "reference_chemical_site_pair_angle_profiles"}
+    pairings = frame["square_planar_pairings"]
+    if pairings:
+        # Both opposite directions must survive in a single permitted pairing.
+        best = max(pairings, key=lambda pairs: sorted(predicted[p] for p in pairs))
+        if min(predicted[p] for p in best) < _TRANS_MIN_DEG - 1e-9:
+            if issue is None:
+                issue = {"reason": "square_planar_trans_pair_lost", "rms_deg": rms,
+                         "max_deg": maximum}
+            issue["square_planar_trans"] = {
+                "minimum_deg": _TRANS_MIN_DEG,
+                "reference_site_pairs": pairings[0], "prediction_site_pairs": best,
+                "reference_deg": [float(frame["angles"][p]) for p in pairings[0]],
+                "prediction_deg": [float(predicted[p]) for p in best],
+            }
+    return issue
 
 
 def reference_constraints(elements, xyz, wbo, policy=VerificationPolicy(), annotations=None):

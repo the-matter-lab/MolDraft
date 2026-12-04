@@ -8,9 +8,9 @@
     "output_tokens": 1444785,
     "model_calls": 3356,
     "n": 300,
-    "passed": 258,
+    "passed": 256,
     "verifier_errors": 0,
-    "rate_pct": 86.0,
+    "rate_pct": 85.33333333333333,
     "total_tokens": 24544586,
     "uncached_input_tokens": 3360708,
     "cost_usd": 23.14,
@@ -30,9 +30,9 @@
     "output_tokens": 1758648,
     "model_calls": 3176,
     "n": 300,
-    "passed": 256,
+    "passed": 255,
     "verifier_errors": 1,
-    "rate_pct": 85.33333333333333,
+    "rate_pct": 85.0,
     "total_tokens": 23680986,
     "uncached_input_tokens": 3830239,
     "cost_usd": 27.056167899999927,
@@ -50,12 +50,12 @@
     "uncached_input_tokens": 13.97119297481364,
     "output_tokens": 21.723855106469124
   },
-  "rate_change_percentage_points": -0.6666666666666714,
+  "rate_change_percentage_points": -0.3333333333333286,
   "paired": {
     "both_pass": 238,
-    "four_only": 20,
-    "two_only": 18,
-    "neither_pass": 24
+    "four_only": 18,
+    "two_only": 17,
+    "neither_pass": 27
   },
   "system_prompt_sha256": [
     "02279ad83cdefb5353968480035a1b22b6587a7998aaf62db580bbc9e21a31ca"
@@ -73,8 +73,8 @@
   },
   "baseline_cost_note": "Retains the archived two-decimal total used in main Results.",
   "inputs_sha256": {
-    "results/latest/paper/gpt-6.1-sol/verification.json": "2bccf3599e44504c13786d75846a2bbb355e1b8d50db461af1887ac92f05028a",
-    "results/latest/paper/gpt-6.1-sol_png_bash/verification.json": "6829d58328f4f5e82800a076cb6cfe09070b8445a88cbe62bd133dd37c34af2b",
+    "results/latest/paper/gpt-6.1-sol/verification.json": "8ac461e236a36fcf4ff9eb537429376b5590d115d63865359185375fda401b99",
+    "results/latest/paper/gpt-6.1-sol_png_bash/verification.json": "d9f19f6d5fb705ab2992a77265c5ebcaa0ba8e93a85da4772dc9edfacb758186",
     "results/final_results/gpt-6.1-sol/per_case.csv": "0838609e152671d3b0c1f835f0432fec6163be15272eb40f6e76ebdecb2d0003",
     "results/two_tool_ablation/eval/comparison.csv": "94e585e5fb740775ec7f31cad58b38b1b6d73fe1750366b21f4ee7e9810a8bd5"
   }

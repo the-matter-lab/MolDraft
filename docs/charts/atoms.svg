@@ -39,13 +39,13 @@
 <g class="bars">
 <rect class="bin-bar" data-bin="0" data-series="all" x="156.8" y="210.0" width="24" height="318.0" fill="#009652" tabindex="0"><title>All models, 18–51 atoms: 62.6% (443/708)</title></rect>
 <text x="168.8" y="202.0" text-anchor="middle" font-size="13" fill="#09090b">62.6%</text>
-<rect class="bin-bar" data-bin="1" data-series="all" x="326.4" y="210.5" width="24" height="317.5" fill="#009652" tabindex="0"><title>All models, 52–66 atoms: 62.5% (435/696)</title></rect>
-<text x="338.4" y="202.5" text-anchor="middle" font-size="13" fill="#09090b">62.5%</text>
-<rect class="bin-bar" data-bin="2" data-series="all" x="496.0" y="222.2" width="24" height="305.8" fill="#009652" tabindex="0"><title>All models, 67–80 atoms: 60.2% (462/768)</title></rect>
-<text x="508.0" y="214.2" text-anchor="middle" font-size="13" fill="#09090b">60.2%</text>
-<rect class="bin-bar" data-bin="3" data-series="all" x="665.6" y="272.0" width="24" height="256.0" fill="#009652" tabindex="0"><title>All models, 81–107 atoms: 50.4% (345/684)</title></rect>
-<text x="677.6" y="264.0" text-anchor="middle" font-size="13" fill="#09090b">50.4%</text>
-<rect class="bin-bar" data-bin="4" data-series="all" x="835.2" y="289.2" width="24" height="238.8" fill="#009652" tabindex="0"><title>All models, 108–202 atoms: 47.0% (350/744)</title></rect>
-<text x="847.2" y="281.2" text-anchor="middle" font-size="13" fill="#09090b">47.0%</text>
+<rect class="bin-bar" data-bin="1" data-series="all" x="326.4" y="213.5" width="24" height="314.5" fill="#009652" tabindex="0"><title>All models, 52–66 atoms: 61.9% (431/696)</title></rect>
+<text x="338.4" y="205.5" text-anchor="middle" font-size="13" fill="#09090b">61.9%</text>
+<rect class="bin-bar" data-bin="2" data-series="all" x="496.0" y="225.2" width="24" height="302.8" fill="#009652" tabindex="0"><title>All models, 67–80 atoms: 59.6% (458/768)</title></rect>
+<text x="508.0" y="217.2" text-anchor="middle" font-size="13" fill="#09090b">59.6%</text>
+<rect class="bin-bar" data-bin="3" data-series="all" x="665.6" y="272.5" width="24" height="255.5" fill="#009652" tabindex="0"><title>All models, 81–107 atoms: 50.3% (344/684)</title></rect>
+<text x="677.6" y="264.5" text-anchor="middle" font-size="13" fill="#09090b">50.3%</text>
+<rect class="bin-bar" data-bin="4" data-series="all" x="835.2" y="297.4" width="24" height="230.6" fill="#009652" tabindex="0"><title>All models, 108–202 atoms: 45.4% (338/744)</title></rect>
+<text x="847.2" y="289.4" text-anchor="middle" font-size="13" fill="#09090b">45.4%</text>
 </g>
 </svg>
