@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Introducing MolDraft · MolDraft</title>
+  <meta name="description" content="A benchmark for AI agents that build 3D molecules from chemical drawings. Explore twelve model results, two worked examples and the verifier behind each score.">
+  <meta property="og:title" content="Introducing MolDraft">
+  <meta property="og:description" content="Inside MolDraft, a benchmark of 300 chemical drawings, and the verifier behind its scores.">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://the-matter-lab.github.io/MolDraft/assets/demo/coordination-poster.png">
+  <link rel="icon" href="../assets/moldraft-logo.png">
+  <link rel="stylesheet" href="../fonts/google-sans-code.css">
+  <link rel="stylesheet" href="article.css?v=announcement1">
+  <script src="../assets/demo.js" defer></script>
+  <script src="players.js?v=vector1" defer></script>
+</head>
+<body>
+<header class="mast"><nav aria-label="Project"><a class="brand" href="../"><img src="../assets/moldraft-logo.png" alt="" width="33" height="33">MolDraft</a><a href="./">Blog</a><a href="../#leaderboard">Leaderboard</a><a href="https://arxiv.org/abs/2611.25041">Paper ↗</a></nav></header>
+<main>
+  <header class="title">
+    <p class="byline">Hanyong Xu <span>·</span> <time datetime="2026-11-21">November 21, 2026</time></p>
+    <h1>Introducing MolDraft</h1>
+    <p class="subtitle">Can an AI agent turn a chemical drawing into a molecule you could simulate?</p>
+  </header>
+  <article>
+    <p><a href="correcting-the-results.html">Read the December 3 correction and updated benchmark scores.</a></p>
+    <p>We’re releasing MolDraft, a benchmark that gives an AI agent one chemical drawing and asks for the three-dimensional coordinates of every atom, down to the last hydrogen. Across 300 drawings, the best of the nine models in the paper built the depicted molecule 255 times.</p>
+    <p>A figure in a chemistry paper can convey a great deal in a few pen strokes. To start a simulation from that figure, a chemist has to unpack the shorthand, add the missing hydrogens and put each atom on the correct side of its neighbours. Read a solid wedge as a dashed one and the simulation can end up describing a different stereoisomer. MolDraft measures how much of that work an agent can do and lets you inspect each structure it submits.</p>
+    <nav class="sections" aria-label="Article sections"><a href="#results">Results</a><a href="#motivation">Motivation</a><a href="#task">Benchmark</a><a href="#examples">Examples</a><a href="#verification">Verifier</a><a href="#next">Future possibilities</a></nav>
+
+    <section aria-labelledby="results">
+      <h2 id="results">Pass rate by model</h2>
+      <figure class="scores">
+        <figcaption>Share of the 300 drawings each model solved</figcaption>
+        <ol>
+          <li><span>GPT-6.2 Astra</span><span class="track" aria-hidden="true"><i style="width:87.7%"></i></span><strong>87.7%</strong></li>
+          <li><span>GPT-6 Astra</span><span class="track" aria-hidden="true"><i style="width:85.0%"></i></span><strong>85.0%</strong></li>
+          <li><span>GPT-6.1 Sol</span><span class="track" aria-hidden="true"><i style="width:80.7%"></i></span><strong>80.7%</strong></li>
+          <li><span>Claude Opus 5</span><span class="track" aria-hidden="true"><i style="width:65.0%"></i></span><strong>65.0%</strong></li>
+          <li><span>Claude Opus 5.5</span><span class="track" aria-hidden="true"><i style="width:63.7%"></i></span><strong>63.7%</strong></li>
+          <li><span>Claude Fable 5.1</span><span class="track" aria-hidden="true"><i style="width:60.0%"></i></span><strong>60.0%</strong></li>
+          <li><span>GPT-6 Sol</span><span class="track" aria-hidden="true"><i style="width:52.3%"></i></span><strong>52.3%</strong></li>
+          <li><span>Qwen3.8-Max</span><span class="track" aria-hidden="true"><i style="width:50.0%"></i></span><strong>50.0%</strong></li>
+          <li><span>Kimi K3</span><span class="track" aria-hidden="true"><i style="width:47.7%"></i></span><strong>47.7%</strong></li>
+          <li><span>GPT-6 Luna</span><span class="track" aria-hidden="true"><i style="width:26.3%"></i></span><strong>26.3%</strong></li>
+          <li><span>Qwen3.8-27B</span><span class="track" aria-hidden="true"><i style="width:7.7%"></i></span><strong>7.7%</strong></li>
+          <li><span>Nemotron 3.5 Super VL</span><span class="track" aria-hidden="true"><i style="width:4.0%"></i></span><strong>4.0%</strong></li>
+        </ol>
+      </figure>
+      <p>Each model had one attempt per drawing with the same four tools. Missing files and verification timeouts count as failures. GPT-6 Astra led the nine models in the paper with 255 passes (85.0%). Among the three additional models on the public leaderboard, GPT-6.2 Astra led with 263 passes (87.7%). <a href="../#leaderboard">Explore the full results.</a></p>
+    </section>
+
+    <section aria-labelledby="motivation">
+      <h2 id="motivation">Why start with a drawing?</h2>
+      <p>A chemist can draw two chlorides between two metal atoms and trust a colleague to read each chloride as a bridge. Those few strokes specify which atoms must stay connected when the molecule is built in three dimensions. Many conformer-generation benchmarks give the model those connections at the outset. Starting with the published figure tests whether the agent can recover them for itself.</p>
+    </section>
+
+    <section aria-labelledby="task">
+      <h2 id="task">The MolDraft benchmark</h2>
+      <p>Each task pairs a drawing with reference coordinates that we checked by hand. The 300 pairs span three kinds of chemistry. We chose 59 for their local geometry, including unusual arrangements around a central atom. Another 70 are natural products rich in rings and stereocentres. The remaining 171 come from research papers and include complexes with several ligands bound to a metal. <a href="../data_300_new.html">Browse the drawings and their sources.</a></p>
+      <h3>What the agent receives</h3>
+      <p>Our Estructural agent gets one PNG and a short instruction to build the molecule and save it as <code>answer.xyz</code>. It can inspect the drawing, run code in a shell, view the 3D model it has built and optimize coordinates with constraints. It gets up to 100 model calls, with the internet and the reference structure out of reach. The final XYZ file lists an element and three coordinates per atom.</p>
+      <h3 id="difficulty">Where the task gets harder</h3>
+      <p>Across the nine models in the paper, mean success fell from 68.7% on drawings with 18–51 atoms to 42.8% on those with 108–202 atoms, counting hydrogens. Size and chemistry vary together in this collection. All nine models solved 30 of the same drawings.</p>
+    </section>
+
+    <section aria-labelledby="examples">
+      <h2 id="examples">Two tasks from the benchmark</h2>
+      <h3>A complex with two ruthenium centres</h3>
+      <p>Find the two Ru labels in the drawing, then the two Cl labels between them. Each chloride binds to both ruthenium atoms. GPT-6 Astra preserved both bridges in its 102-atom structure and passed all three checks. On the same drawing, Qwen3.8-Max recovered the bonding and coarse coordination geometry but missed a stereochemical detail.</p>
+      <figure class="wide demo">
+      <div class="pair">
+        <div><h3>Input drawing</h3><img src="../assets/demo/coordination-input.png" alt="Two ruthenium centres connected by two bridging chlorides in a chemical drawing."></div>
+        <div><h3>GPT-6 Astra’s submitted structure</h3><img id="demo-animation" src="../assets/demo/coordination-poster.png" data-poster="../assets/demo/coordination-poster.png" data-animation="../assets/demo/coordination-rotation.gif" alt="Rotating view of the verified 102-atom structure of the same complex."><button id="demo-motion" type="button" hidden>Play rotation</button></div>
+      </div>
+      <figcaption>The model received the drawing on the left. The rotation shows its submitted coordinates, including the hydrogens. <a href="https://doi.org/10.1021/acs.organomet.6c00104">Source of the complex</a> · <a href="https://github.com/the-matter-lab/MolDraft/blob/main/website/demo/source.json">Files behind the animation</a></figcaption>
+    </figure>
+      <h3 id="error">One carbon in malayamycin A</h3>
+      <p>GPT-6.1 Sol identified four of the six stereocentres in this natural product. Unsure how to read two bold bonds, it built all four possible combinations and picked the one with the lowest calculated energy. The drawing had already specified which one to build.</p>
+      <figure class="wide">
+      <a class="plate" href="malayamycin.png"><img src="malayamycin.png" loading="lazy" alt="The drawing marks the two missed bonds. Of four candidate stereoisomers the agent chose the energy minimum. The depicted isomer lies 1.9 kcal/mol above it in that calculation."></a>
+      <figcaption>The two orange ovals mark the cues the agent missed. Its energy ranking favoured a structure with one carbon inverted. Figure from the MolDraft paper, qualitative analysis. <a href="https://arxiv.org/html/2611.25041v1#S4.SS4">Read the case study.</a></figcaption>
+    </figure>
+      <p>The selected structure came in 1.9 kcal/mol below the depicted isomer in the agent’s force-field calculation. It had the right bonds and one carbon facing the wrong way. Seven of the nine models in the paper recovered the depicted structure.</p>
+    </section>
+
+    <section aria-labelledby="verification">
+      <h2 id="verification">How MolDraft verifies a submission</h2>
+      <p>Verification begins before an agent runs. We reviewed every drawing against its reference structure. For compounds from the literature, we traced the figure label to the deposited coordinates, checked the elements, connectivity and depicted stereochemistry, and excluded incomplete or mismatched pairs. An independent program then compares each submission with that reference in three steps.</p>
+      <h3>Match atoms and bonds</h3>
+      <p>The rows of an XYZ file can appear in any order. The verifier checks the inventory of atoms and uses xTB to estimate bond orders in both structures. <a href="https://yunhzou.github.io/MAPPA-AAM/">MAPPA</a> matches atoms in the submitted structure to atoms in the reference. We use that mapping to compare bonds, check stereochemistry and identify the sites around each metal.</p>
+      <figure class="verifier-clip" data-example="mapping">
+      <svg viewBox="0 0 560 220" role="img" aria-labelledby="mapping-title mapping-desc">
+        <title id="mapping-title">Atom correspondence</title>
+        <desc id="mapping-desc">Three rows move from H, O, Cl to Cl, H, O. Each line joins the same element across the two lists.</desc>
+        <text x="103" y="31" class="heading">Reference rows</text>
+        <text x="457" y="31" class="heading">Submitted rows</text>
+        <path class="mapping element-H" pathLength="1" d="M134 64 C238 64 322 120 426 120"/>
+        <path class="mapping element-O" pathLength="1" d="M134 120 C238 120 322 176 426 176"/>
+        <path class="mapping element-Cl" pathLength="1" d="M134 176 C238 176 322 64 426 64"/>
+        <g class="element-H">
+          <circle cx="103" cy="64" r="19"/>
+          <text x="103" y="71" class="atom">H</text>
+        </g>
+        <g class="element-H">
+          <circle cx="457" cy="120" r="19"/>
+          <text x="457" y="127" class="atom">H</text>
+        </g>
+        <text x="60" y="69" class="row">1</text>
+        <text x="500" y="125" class="row">2</text>
+        <g class="element-O">
+          <circle cx="103" cy="120" r="19"/>
+          <text x="103" y="127" class="atom">O</text>
+        </g>
+        <g class="element-O">
+          <circle cx="457" cy="176" r="19"/>
+          <text x="457" y="183" class="atom">O</text>
+        </g>
+        <text x="60" y="125" class="row">2</text>
+        <text x="500" y="181" class="row">3</text>
+        <g class="element-Cl">
+          <circle cx="103" cy="176" r="19"/>
+          <text x="103" y="183" class="atom">Cl</text>
+        </g>
+        <g class="element-Cl">
+          <circle cx="457" cy="64" r="19"/>
+          <text x="457" y="71" class="atom">Cl</text>
+        </g>
+        <text x="60" y="181" class="row">3</text>
+        <text x="500" y="69" class="row">1</text>
+      </svg>
+      <figcaption>Follow each atom across the two XYZ files. Hydrogen moves from row 1 to row 2, oxygen from 2 to 3, and chlorine from 3 to 1.</figcaption>
+    </figure>
+      <h3>Check stereochemistry</h3>
+      <p>Hold fluorine and chlorine fixed in the example below. Swapping hydrogen and bromine reverses the configuration at carbon while preserving every bond. The verifier checks the mapped coordinates for changes at supported stereocentres, double bonds and stereogenic axes.</p>
+      <figure class="verifier-clip show-b" data-example="stereo">
+      <svg viewBox="0 0 560 220" role="img" aria-labelledby="stereo-title stereo-desc">
+        <title id="stereo-title">Configuration at one carbon</title>
+        <desc id="stereo-desc">Reference and candidate A have H on the solid wedge. Candidate B exchanges H and Br while F and Cl stay fixed.</desc>
+        <text x="140" y="30" class="heading">Reference</text>
+        <text x="420" y="30" class="heading state-a">Candidate A</text>
+        <text x="420" y="30" class="heading state-b">Candidate B</text>
+        <path class="divider" d="M280 14V204"/>
+        <g transform="translate(140 115)">
+          <g class="bonds">
+            <line x1="-10" y1="-9" x2="-53" y2="-36"/>
+            <line x1="10" y1="-9" x2="53" y2="-36"/>
+          </g>
+          <path class="wedge" d="M-7 8L-48 44L-58 34Z"/>
+          <path class="hash" d="M12.54 9.78l-1.08 1.44"/>
+          <path class="hash" d="M19.08 13.56l-2.16 2.88"/>
+          <path class="hash" d="M25.62 17.34l-3.24 4.32"/>
+          <path class="hash" d="M32.16 21.12l-4.32 5.76"/>
+          <path class="hash" d="M38.7 24.9l-5.4 7.199999999999999"/>
+          <path class="hash" d="M45.24 28.68l-6.48 8.64"/>
+          <path class="hash" d="M51.78 32.46l-7.5600000000000005 10.08"/>
+          <text x="0" y="7" class="atom">C</text>
+          <text x="-68" y="-34" class="atom">F</text>
+          <text x="70" y="-34" class="atom">Cl</text>
+          <text x="-69" y="59" class="atom">H</text>
+          <text x="69" y="59" class="atom bromine">Br</text>
+        </g>
+        <g transform="translate(420 115)">
+          <g class="focus-sites">
+            <ellipse cx="-69" cy="51" rx="23" ry="19"/>
+            <ellipse cx="69" cy="51" rx="23" ry="19"/>
+          </g>
+          <g class="bonds">
+            <line x1="-10" y1="-9" x2="-53" y2="-36"/>
+            <line x1="10" y1="-9" x2="53" y2="-36"/>
+          </g>
+          <path class="wedge" d="M-7 8L-48 44L-58 34Z"/>
+          <path class="hash" d="M12.54 9.78l-1.08 1.44"/>
+          <path class="hash" d="M19.08 13.56l-2.16 2.88"/>
+          <path class="hash" d="M25.62 17.34l-3.24 4.32"/>
+          <path class="hash" d="M32.16 21.12l-4.32 5.76"/>
+          <path class="hash" d="M38.7 24.9l-5.4 7.199999999999999"/>
+          <path class="hash" d="M45.24 28.68l-6.48 8.64"/>
+          <path class="hash" d="M51.78 32.46l-7.5600000000000005 10.08"/>
+          <text x="0" y="7" class="atom">C</text>
+          <text x="-68" y="-34" class="atom">F</text>
+          <text x="70" y="-34" class="atom">Cl</text>
+          <g class="state-a">
+            <text x="-69" y="59" class="atom">H</text>
+            <text x="69" y="59" class="atom bromine">Br</text>
+          </g>
+          <g class="state-b">
+            <text x="-69" y="59" class="atom bromine">Br</text>
+            <text x="69" y="59" class="atom">H</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption>The solid wedge points towards you. The hashed wedge points away. Watch the H and Br labels as the player switches from candidate A to B.</figcaption>
+    </figure>
+      <h3>Check the sites around a metal</h3>
+      <p>Two chlorides can both bind platinum and still occupy the wrong sites. In this square-planar example the chlorides sit 90° apart in the reference and 180° apart in candidate B. MolDraft checks whether the ligand sites remain occupied and whether the angles between them fall within its tolerances.</p>
+      <figure class="verifier-clip show-b" data-example="metal">
+      <svg viewBox="0 0 560 220" role="img" aria-labelledby="metal-title metal-desc">
+        <title id="metal-title">Chloride sites around platinum</title>
+        <desc id="metal-desc">In the reference and candidate A, both chlorides sit next to each other. In candidate B they are opposite.</desc>
+        <text x="140" y="30" class="heading">Reference</text>
+        <text x="420" y="30" class="heading state-a">Candidate A</text>
+        <text x="420" y="30" class="heading state-b">Candidate B</text>
+        <path class="divider" d="M280 14V204"/>
+        <g transform="translate(140 115)">
+          <g class="bonds">
+            <line x1="0" y1="-13" x2="0" y2="-36"/>
+            <line x1="15" y1="0" x2="47" y2="0"/>
+            <line x1="0" y1="12" x2="0" y2="38"/>
+            <line x1="-15" y1="0" x2="-44" y2="0"/>
+          </g>
+          <text x="0" y="7" class="atom">Pt</text>
+          <text x="0" y="-46" class="atom chloride">Cl</text>
+          <text x="-70" y="7" class="atom">H₃N</text>
+          <text x="70" y="7" class="atom chloride">Cl</text>
+          <text x="0" y="62" class="atom">NH₃</text>
+          <path class="angle" d="M0 -29A29 29 0 0 1 29 0"/>
+          <text x="57" y="-27" class="measure">90°</text>
+        </g>
+        <g transform="translate(420 115)">
+          <g class="focus-sites">
+            <ellipse cx="71" cy="0" rx="32" ry="19"/>
+            <ellipse cx="0" cy="55" rx="32" ry="19"/>
+          </g>
+          <g class="bonds">
+            <line x1="0" y1="-13" x2="0" y2="-36"/>
+            <line x1="15" y1="0" x2="47" y2="0"/>
+            <line x1="0" y1="12" x2="0" y2="38"/>
+            <line x1="-15" y1="0" x2="-44" y2="0"/>
+          </g>
+          <text x="0" y="7" class="atom">Pt</text>
+          <text x="0" y="-46" class="atom chloride">Cl</text>
+          <text x="-70" y="7" class="atom">H₃N</text>
+          <g class="state-a">
+            <text x="70" y="7" class="atom chloride">Cl</text>
+            <text x="0" y="62" class="atom">NH₃</text>
+            <path class="angle" d="M0 -29A29 29 0 0 1 29 0"/>
+            <text x="57" y="-27" class="measure">90°</text>
+          </g>
+          <g class="state-b">
+            <text x="73" y="7" class="atom">NH₃</text>
+            <text x="0" y="62" class="atom chloride">Cl</text>
+            <path class="angle" d="M0 -29A29 29 0 0 1 0 29"/>
+            <text x="57" y="-27" class="measure">180°</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption>Trace the arc between the two chlorides. They occupy adjacent sites in candidate A and opposite sites in candidate B.</figcaption>
+    </figure>
+      <p>A pass means that the structure satisfied every applicable check. A flexible side chain can rotate and still pass. Whether the structure converges in a particular energy calculation is a further test.</p>
+    </section>
+
+    <section aria-labelledby="next">
+      <h2 id="next">Future possibilities</h2>
+      <ul>
+        <li>Test agents on different drawings of the same molecule.</li>
+        <li>Compare agents with conventional 2D-to-3D workflows.</li>
+        <li>Measure how often verified structures converge during geometry optimization.</li>
+      </ul>
+      <p>As drawing-to-3D methods mature, chemists could use them to:</p>
+      <ul>
+        <li>Build searchable 3D collections from compounds published only as drawings, with each model linked to its source figure.</li>
+        <li>Turn a series of catalyst sketches into starting geometries for calculating how a ligand change affects a reaction barrier.</li>
+        <li>Build candidate stereoisomers of a natural product and compare their calculated NMR spectra with the experimental spectrum.</li>
+        <li>Check 3D coordinates against a chemical drawing to catch a reversed stereocentre or a misplaced ligand.</li>
+      </ul>
+      <p>For questions about MolDraft or to propose a collaboration, contact Hanyong Xu (<a href="mailto:ska.xu@mail.utoronto.ca">ska.xu@mail.utoronto.ca</a>) or Yunheng Zou (<a href="mailto:yunheng.zou@mail.utoronto.ca">yunheng.zou@mail.utoronto.ca</a>).</p>
+    </section>
+
+    <section id="citation"><h2>Citation</h2>
+      <p>Hanyong Xu, Yunheng Zou, Olalla Nieto Faza, Juan Bernardo Pérez Sánchez, Aiwei Yin, Alán Aspuru-Guzik, and Varinia Bernales. <em>Can Language Models Build Molecules in Three Dimensions?</em> arXiv, 2026. <a href="https://arxiv.org/abs/2611.25041">arXiv:2611.25041</a></p>
+      <details><summary>BibTeX</summary><pre><code>@misc{xu2026moldraft,
+  author = {Xu, Hanyong and Zou, Yunheng and
+    Nieto Faza, Olalla and Pérez Sánchez, Juan Bernardo and
+    Yin, Aiwei and Aspuru-Guzik, Alán and Bernales, Varinia},
+  title = {Can Language Models Build Molecules in Three Dimensions?},
+  year = {2026},
+  eprint = {2611.25041},
+  archivePrefix = {arXiv},
+  primaryClass = {physics.chem-ph},
+  url = {https://arxiv.org/abs/2611.25041}
+}</code></pre></details>
+      <details class="reading"><summary>Sources and verification records</summary><ul>
+        <li><a href="https://github.com/the-matter-lab/MolDraft/blob/main/benchmark/VERIFICATION.md">MolDraft scoring rules and tolerances</a></li>
+        <li><a href="https://arxiv.org/abs/2611.25052">MAPPA atom-mapping paper</a></li>
+        <li>Ruthenium verdicts for <a href="https://github.com/the-matter-lab/MolDraft/blob/main/results/latest/paper/per_case.csv?plain=1#L1905">GPT-6 Astra</a> and <a href="https://github.com/the-matter-lab/MolDraft/blob/main/results/latest/paper/per_case.csv?plain=1#L1911">Qwen3.8-Max</a></li>
+      </ul></details>
+    </section>
+  </article>
+</main>
+</body></html>

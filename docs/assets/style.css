@@ -914,3 +914,13 @@ tbody .table-row:last-child { border-bottom: 0; }
   border-color: var(--foreground);
   color: var(--background);
 }
+
+.film-demo { scroll-margin-top: 4rem; }
+.film-demo video { display: block; width: 100%; height: auto; aspect-ratio: 16/9; background: #101317; }
+@media (min-width: 640px) and (max-width: 919px) {
+  .nav-list { gap: 0; padding-inline: .5rem; }
+  .nav-link { padding-inline: .35rem; }
+}
+
+.mobile-blog { margin-inline-start: .6rem; font-size: .875rem; }
+@media (min-width: 640px) { .mobile-blog { display: none; } }

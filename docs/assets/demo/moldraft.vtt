@@ -1,0 +1,67 @@
+WEBVTT
+
+00:00:01.545 --> 00:00:03.963
+Could you simulate this molecule from its drawing?
+
+00:00:03.963 --> 00:00:06.570
+Say you spot it in a paper and want to run your own calculation.
+
+00:00:06.733 --> 00:00:08.764
+For a quantum chemistry calculation,
+
+00:00:08.764 --> 00:00:11.221
+you need a position in space for every atom.
+
+00:00:11.221 --> 00:00:13.929
+That often means rebuilding the molecule by hand.
+
+00:00:13.929 --> 00:00:15.708
+And if you misread even one bond,
+
+00:00:15.708 --> 00:00:18.479
+you could end up running the whole calculation on the wrong molecule.
+
+00:00:18.642 --> 00:00:21.331
+That’s the step we wanted to test with MolDraft.
+
+00:00:21.331 --> 00:00:23.575
+Take a look at the two metal atoms in the middle.
+
+00:00:23.575 --> 00:00:26.031
+See how both connect to the same two chlorides?
+
+00:00:26.031 --> 00:00:27.540
+An agent has to preserve those connections
+
+00:00:27.540 --> 00:00:30.085
+as it builds the structure in three dimensions.
+
+00:00:30.248 --> 00:00:32.705
+So how do we know it built the right molecule?
+
+00:00:32.705 --> 00:00:36.167
+We checked all 300 drawings against their references by hand.
+
+00:00:36.167 --> 00:00:38.160
+Then an independent verifier checks each answer,
+
+00:00:38.160 --> 00:00:41.390
+from which atoms are bonded to how the groups sit around a metal.
+
+00:00:41.390 --> 00:00:45.661
+Our verifier uses MAPPA to match each atom to its counterpart in the reference.
+
+00:00:45.824 --> 00:00:48.126
+On the public leaderboard, our best performing model
+
+00:00:48.126 --> 00:00:51.095
+gets 279 of the 300 right.
+
+00:00:51.095 --> 00:00:54.267
+That leaves 21 drawings where a chemist still couldn’t rely on its answer.
+
+00:00:54.430 --> 00:00:57.061
+Curious which molecules tripped the models up?
+
+00:00:57.061 --> 00:00:58.152
+Take a look at our paper.
