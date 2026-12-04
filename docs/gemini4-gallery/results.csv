@@ -1,31 +1,31 @@
-﻿Molecule,Gemini 4 model,Verdict,Verifier evidence
-np_yohimbine,Carbon,Pass,
-np_yohimbine,Neon,Pass,
-np_yohimbine,Hydrogen,Pass,
-np_kinamycin_f,Carbon,Pass,
-np_kinamycin_f,Neon,Pass,
-np_kinamycin_f,Hydrogen,Pass,
-vsepr_tierB_T-shaped_cod_7112903,Carbon,Pass,
-vsepr_tierB_T-shaped_cod_7112903,Neon,Pass,
-vsepr_tierB_T-shaped_cod_7112903,Hydrogen,Pass,
-vsepr_tierC_square_planar_GUZHOZ,Carbon,Pass,
-vsepr_tierC_square_planar_GUZHOZ,Neon,Pass,
-vsepr_tierC_square_planar_GUZHOZ,Hydrogen,Pass,
-shot_mor41_ED26,Carbon,Pass,
-shot_mor41_ED26,Neon,Pass,
-shot_mor41_ED26,Hydrogen,Pass,
-np_maritimol,Carbon,Pass,
-np_maritimol,Neon,Pass,
-np_maritimol,Hydrogen,Pass,
-shot_rost61_m116,Carbon,Coordination angles,"Nb75 (answer Nb1): angle RMS 25.75°, maximum difference 58.58°. The circled site pair measures 102.24° in the reference and 160.82° in the answer."
-shot_rost61_m116,Neon,Coordination angles,"Nb75 (answer Nb1): angle RMS 25.85°, maximum difference 58.76°. The circled site pair measures 102.24° in the reference and 161.00° in the answer."
-shot_rost61_m116,Hydrogen,Coordination angles,"Nb75 (answer Nb1): angle RMS 25.76°, maximum difference 58.59°. The circled site pair measures 102.24° in the reference and 160.83° in the answer."
-shot_om_PMC12326349_v,Carbon,Coordination angles,"Ni5 (answer Ni1): angle RMS 35.56°, maximum difference 66.86°. The circled site pair measures 173.58° in the reference and 106.72° in the answer."
-shot_om_PMC12326349_v,Neon,Coordination angles,"Ni5 (answer Ni1): angle RMS 34.97°, maximum difference 63.44°. The circled site pair measures 173.58° in the reference and 110.13° in the answer."
-shot_om_PMC12326349_v,Hydrogen,Coordination angles,"Ga2 (answer Ga28): angle RMS 37.25°, maximum difference 37.25°. The circled site pair measures 164.63° in the reference and 127.39° in the answer. Ga3 (answer Ga54): angle RMS 40.14°, maximum difference 40.14°. The circled site pair measures 174.32° in the reference and 134.19° in the answer. Ga4 (answer Ga2): angle RMS 29.41°, maximum difference 29.41°. The circled site pair measures 161.99° in the reference and 132.58° in the answer. Ni5 (answer Ni1): angle RMS 34.37°, maximum difference 62.25°. The circled site pair measures 173.58° in the reference and 111.32° in the answer."
-shot_om_PMC12334357_3,Carbon,Coordination angles,"Zn83 (answer Zn83): angle RMS 34.51°, maximum difference 34.51°. The circled site pair measures 172.86° in the reference and 138.35° in the answer."
-shot_om_PMC12334357_3,Neon,Coordination angles,"Zn2 (answer Zn2): angle RMS 22.00°, maximum difference 22.00°. The circled site pair measures 171.16° in the reference and 149.16° in the answer."
-shot_om_PMC12334357_3,Hydrogen,Pass,
-np_ginkgolide_b,Carbon,Inverted stereocentre,Tetrahedral configuration inverted at reference C17 (answer C9).
-np_ginkgolide_b,Neon,Inverted stereocentre,Tetrahedral configuration inverted at reference C17 (answer C9).
-np_ginkgolide_b,Hydrogen,Inverted stereocentre,Tetrahedral configuration inverted at reference C17 (answer C10).
+﻿Molecule,Model,Verdict,Verifier evidence
+Yohimbine,Gemini 4 Hydrogen,Pass,
+Yohimbine,Gemini 4 Neon,Pass,
+Yohimbine,Gemini 4 Carbon,Pass,
+Kinamycin F,Gemini 4 Hydrogen,Pass,
+Kinamycin F,Gemini 4 Neon,Pass,
+Kinamycin F,Gemini 4 Carbon,Pass,
+COD 7112903,Gemini 4 Hydrogen,Pass,
+COD 7112903,Gemini 4 Neon,Pass,
+COD 7112903,Gemini 4 Carbon,Pass,
+GUZHOZ,Gemini 4 Hydrogen,Pass,
+GUZHOZ,Gemini 4 Neon,Pass,
+GUZHOZ,Gemini 4 Carbon,Pass,
+MOR41 ED26,Gemini 4 Hydrogen,Pass,
+MOR41 ED26,Gemini 4 Neon,Pass,
+MOR41 ED26,Gemini 4 Carbon,Pass,
+QOTSUQ,Gemini 4 Hydrogen,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+QOTSUQ,Gemini 4 Neon,Connectivity failure,Connectivity failure with 65 atoms on each side. The verifier found no complete zero-event mapping. In this diagnostic mapping the reference Co0–N2 and N3–B6 contacts are lost and different Co–N and B–N contacts appear. This drawing has a documented discrepancy with its reference; the overlays alone do not establish an agent error.
+QOTSUQ,Gemini 4 Carbon,Connectivity failure,Connectivity failure with 65 atoms on each side. The verifier found no complete zero-event mapping. In this diagnostic mapping the reference Co0–N2 and N3–B6 contacts are lost and different Co–N and B–N contacts appear. This drawing has a documented discrepancy with its reference; the overlays alone do not establish an agent error.
+PMC12326349 · iv,Gemini 4 Hydrogen,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+PMC12326349 · iv,Gemini 4 Neon,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+PMC12326349 · iv,Gemini 4 Carbon,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+Englerin A,Gemini 4 Hydrogen,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+Englerin A,Gemini 4 Neon,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+Englerin A,Gemini 4 Carbon,Pass,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+Ryanodol,Gemini 4 Hydrogen,Composition failure,Composition failure. The reference has 60 atoms and the answer has 57 (one C and two H fewer). The mapping localizes the missing carbon to the methyl substituent C20 attached to C9 in the reference.
+Ryanodol,Gemini 4 Neon,Composition failure,Composition failure. The reference has 60 atoms and the answer has 57 (one C and two H fewer). The mapping localizes the missing carbon to the methyl substituent C20 attached to C9 in the reference.
+Ryanodol,Gemini 4 Carbon,Composition failure,Composition failure. The reference has 60 atoms and the answer has 57 (one C and two H fewer). The mapping localizes the missing carbon to the methyl substituent C20 attached to C9 in the reference.
+PMC13390040 · int1,Gemini 4 Hydrogen,Composition failure,"Composition failure. The answer has 88 atoms instead of 94 (two C and four H fewer). In this mapping the two unmatched carbons are methyl carbons C75 and C85, both attached to Si3 in the reference."
+PMC13390040 · int1,Gemini 4 Neon,Composition failure,"Composition failure. The answer has 88 atoms instead of 94 (two C and four H fewer). In this mapping the two unmatched carbons are methyl carbons C75 and C85, both attached to Si3 in the reference."
+PMC13390040 · int1,Gemini 4 Carbon,Composition failure,"Composition failure. Carbon submitted 118 atoms for a 94-atom reference, adding 15 C and nine H overall. The answer-only fragment marks one MAPPA assignment of those extra atoms in the carbon-rich ligand."
