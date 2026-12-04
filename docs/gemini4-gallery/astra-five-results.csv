@@ -1,0 +1,16 @@
+molecule,model,v30_verdict,diagnostic_note
+om-pmc13390040-int1,gemini-4-hydrogen,wrong_mol,"Composition failure. The answer has 88 atoms instead of 94 (two C and four H fewer). In this mapping the two unmatched carbons are methyl carbons C75 and C85, both attached to Si3 in the reference."
+ryanodol,gemini-4-hydrogen,wrong_mol,Composition failure. The reference has 60 atoms and the answer has 57 (one C and two H fewer). The mapping localizes the missing carbon to the methyl substituent C20 attached to C9 in the reference.
+om-pmc12326349-iv,gemini-4-hydrogen,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+tierc-seesaw-qotsuq,gemini-4-hydrogen,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+englerin-a,gemini-4-hydrogen,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+om-pmc13390040-int1,gemini-4-neon,wrong_mol,"Composition failure. The answer has 88 atoms instead of 94 (two C and four H fewer). In this mapping the two unmatched carbons are methyl carbons C75 and C85, both attached to Si3 in the reference."
+ryanodol,gemini-4-neon,wrong_mol,Composition failure. The reference has 60 atoms and the answer has 57 (one C and two H fewer). The mapping localizes the missing carbon to the methyl substituent C20 attached to C9 in the reference.
+om-pmc12326349-iv,gemini-4-neon,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+tierc-seesaw-qotsuq,gemini-4-neon,wrong_mol,Connectivity failure with 65 atoms on each side. The verifier found no complete zero-event mapping. In this diagnostic mapping the reference Co0–N2 and N3–B6 contacts are lost and different Co–N and B–N contacts appear. This drawing has a documented discrepancy with its reference; the overlays alone do not establish an agent error.
+englerin-a,gemini-4-neon,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+om-pmc13390040-int1,gemini-4-carbon,wrong_mol,"Composition failure. Carbon submitted 118 atoms for a 94-atom reference, adding 15 C and nine H overall. The answer-only fragment marks one MAPPA assignment of those extra atoms in the carbon-rich ligand."
+ryanodol,gemini-4-carbon,wrong_mol,Composition failure. The reference has 60 atoms and the answer has 57 (one C and two H fewer). The mapping localizes the missing carbon to the methyl substituent C20 attached to C9 in the reference.
+om-pmc12326349-iv,gemini-4-carbon,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."
+tierc-seesaw-qotsuq,gemini-4-carbon,wrong_mol,Connectivity failure with 65 atoms on each side. The verifier found no complete zero-event mapping. In this diagnostic mapping the reference Co0–N2 and N3–B6 contacts are lost and different Co–N and B–N contacts appear. This drawing has a documented discrepancy with its reference; the overlays alone do not establish an agent error.
+englerin-a,gemini-4-carbon,ok,"Pass. Molecular identity, stereochemistry and coordination geometry all passed v30."

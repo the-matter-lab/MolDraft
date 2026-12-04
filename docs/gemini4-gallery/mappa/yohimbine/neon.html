@@ -1,0 +1,532 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yohimbine · Gemini 4 Neon</title>
+<script src="../3Dmol-min.js"></script>
+<script src="../jszip.min.js"></script>
+<style>/* Original white R/P/TS presentation from stable/legacy-aam. */
+
+html,body{margin:0;padding:0;font-family:-apple-system,sans-serif;background:#fafafa}
+body{padding:14px;box-sizing:border-box}
+h2{margin:0 0 4px;font-size:18px}
+.topbar{display:flex;gap:10px;align-items:stretch;margin-bottom:14px}
+.mech-sel{flex:1;background:white;padding:10px;border:1px solid #ccc;border-radius:6px}
+.mech-sel button{padding:6px 12px;margin-right:6px;border:1px solid #aaa;background:#f0f0f0;border-radius:4px;cursor:pointer;font-family:ui-monospace,monospace;font-size:12px}
+.mech-sel button.active{background:#ffd700;border-color:#a90;font-weight:600}
+.download-all{padding:0 16px;border:1px solid #888;background:white;border-radius:6px;cursor:pointer;font-family:ui-monospace,monospace;font-size:12px;color:#024}
+.download-all:hover{background:#eef}
+.index-toggle{display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #aaa;background:white;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;color:#024;white-space:nowrap}
+.index-toggle input{margin:0}
+.bond-legend{font-size:12px;margin:0 0 10px}
+.bond-loss{color:#c00000}
+.bond-gain{color:#008000}
+.ref-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.ref-row.no-gt{grid-template-columns:repeat(2,1fr)}
+.ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.panel{background:white;border:1px solid #ddd;border-radius:6px;padding:6px 8px 8px}
+.panel.top2{border:2px solid #d4af37}
+.panel.union{box-shadow:0 0 0 2px #ff9}
+.ph{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px}
+.ph .lbl{font-weight:600;font-size:13px}
+.ph .rk{font-family:ui-monospace,monospace;color:#024}
+.dl{padding:3px 7px;margin-left:6px;border:1px solid #aaa;background:#fff;border-radius:4px;cursor:pointer;font-family:ui-monospace,monospace;font-size:11px;color:#024}
+.dl:hover{background:#eef}
+.vw{position:relative;width:100%;height:230px}
+.ref-row .vw{height:300px}
+.vwbox{position:absolute;inset:0}
+.meta{font-family:ui-monospace,monospace;font-size:11px;color:#444;padding:3px 0 0;line-height:1.4}
+.meta b{color:#024}
+.interp-panel{margin:0 0 18px}
+.interp-panel .vw{height:360px}
+.interp-controls{display:flex;align-items:center;gap:10px;width:100%}
+.interp-controls input[type=range]{flex:1}
+.clash-ok{color:#16733b}
+.clash-bad{color:#b00020;font-weight:700}
+
+/* Algorithm-event adapter: the same white 3D panels and yellow selections. */
+body[data-viewer-layout="growth_trace"] .topbar{align-items:center}
+body[data-viewer-layout="growth_trace"] .trace-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+body[data-viewer-layout="growth_trace"] #step{flex:1;min-width:120px}
+body[data-viewer-layout="growth_trace"] #events{max-width:440px}
+body[data-viewer-layout="growth_trace"] .trace-options{margin-top:12px;margin-bottom:8px}
+body[data-viewer-layout="growth_trace"] .ref-row .vw{height:380px}
+body[data-viewer-layout="growth_trace"] .trace-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body[data-viewer-layout="growth_trace"] #mapping{font-family:ui-monospace,monospace;font-size:12px;line-height:1.8}
+body[data-viewer-layout="growth_trace"] table{width:100%;border-collapse:collapse;font-size:12px}
+body[data-viewer-layout="growth_trace"] th,body[data-viewer-layout="growth_trace"] td{text-align:left;padding:6px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}
+body[data-viewer-layout="growth_trace"] #graph{overflow:auto}
+body[data-viewer-layout="growth_trace"] #graph circle{cursor:pointer}
+body[data-viewer-layout="growth_trace"] #explanation{margin:6px 0}
+body[data-viewer-layout="growth_trace"] #candidates{padding:6px}
+body[data-viewer-layout="growth_trace"] label{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%}
+body[data-viewer-layout="growth_trace"] select{min-width:0;max-width:100%}
+body[data-viewer-layout="growth_trace"] #runs{flex-shrink:0}
+@media(max-width:700px){body[data-viewer-layout="growth_trace"] .trace-grid{grid-template-columns:1fr}
+body[data-viewer-layout="growth_trace"] #events{max-width:100%}}
+
+
+/* Shared collection wrapper and evidence details. */
+.panel{min-width:0}.vw{overflow:hidden}.meta,h2{overflow-wrap:anywhere}.mech-sel button{max-width:100%}
+*{box-sizing:border-box}select,input,button{font:inherit}select{max-width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}details{padding:10px;margin-top:12px;background:white;border:1px solid #ddd;border-radius:6px}
+summary{cursor:pointer}.topbar{flex-wrap:wrap}.mech-sel{min-width:0}.mech-sel button{margin-bottom:4px}
+body[data-viewer-layout="collection"]{padding:10px;display:flex;flex-direction:column;height:100vh}
+body[data-viewer-layout="collection"] .topbar{align-items:center;margin-bottom:8px}
+body[data-viewer-layout="collection"] iframe{border:0;flex:1;width:100%;min-height:0}
+@media(max-width:700px){.ref-row,.ref-row.no-gt{grid-template-columns:1fr}.ig-grid{grid-template-columns:1fr}.index-toggle{padding:6px}.ref-row .vw{height:300px}}
+
+/* Structural adapters, all using the original reaction palette. */
+body[data-viewer-layout="minimum"] *{box-sizing:border-box}
+body[data-viewer-layout="minimum"]{font-family:system-ui,sans-serif;color:#222;background:#fff;font-size:15px;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="minimum"]{margin:0;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="minimum"] header,body[data-viewer-layout="minimum"] main{max-width:1400px;margin:auto;padding:24px}
+body[data-viewer-layout="minimum"] header{padding-bottom:6px}
+body[data-viewer-layout="minimum"] h1{font-size:28px;margin:0 0 10px}
+body[data-viewer-layout="minimum"] h2{font-size:21px;overflow-wrap:anywhere}
+body[data-viewer-layout="minimum"] p{line-height:1.5}
+body[data-viewer-layout="minimum"] .muted{color:#222}
+body[data-viewer-layout="minimum"] .controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:20px 0}
+body[data-viewer-layout="minimum"] label{max-width:100%;min-width:0;display:flex;flex-direction:column;gap:5px;font-size:13px}
+body[data-viewer-layout="minimum"] select,body[data-viewer-layout="minimum"] input{padding:9px;border:1px solid #ddd;border-radius:6px;background:#ddd;max-width:min(650px,100%)}
+body[data-viewer-layout="minimum"] input[type=checkbox]{margin:0}
+body[data-viewer-layout="minimum"] .check{flex-direction:row;align-items:center;padding:10px}
+body[data-viewer-layout="minimum"] .stats{display:flex;flex-wrap:wrap;gap:12px}
+body[data-viewer-layout="minimum"] .stat{padding:15px 20px;background:#fff;border:1px solid #ddd;border-radius:6px;min-width:155px}
+body[data-viewer-layout="minimum"] .stat strong{display:block;font-size:26px}
+body[data-viewer-layout="minimum"] .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(390px,1fr));gap:18px}
+body[data-viewer-layout="minimum"] .card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:17px;overflow:hidden}
+body[data-viewer-layout="minimum"] .card h3{margin:0 0 9px;font-size:17px}
+body[data-viewer-layout="minimum"] .badges{display:flex;flex-wrap:wrap;gap:5px}
+body[data-viewer-layout="minimum"] .badge{font-size:12px;border-radius:6px;padding:4px 6px;background:#fff}
+body[data-viewer-layout="minimum"] .yes{color:#222;background:#fff}
+body[data-viewer-layout="minimum"] .no{color:#222;background:#fff}
+body[data-viewer-layout="minimum"] .unknown{color:#222;background:#fff}
+body[data-viewer-layout="minimum"] svg{width:100%;height:310px}
+body[data-viewer-layout="minimum"] table{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}
+body[data-viewer-layout="minimum"] th,body[data-viewer-layout="minimum"] td{text-align:left;padding:7px;border-bottom:1px solid #ddd;vertical-align:top}
+body[data-viewer-layout="minimum"] th{font-weight:600;width:95px}
+body[data-viewer-layout="minimum"] .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
+body[data-viewer-layout="minimum"] .legend span:before{content:'';display:inline-block;width:18px;height:3px;background:#fff;margin:0 6px 4px 0}
+body[data-viewer-layout="minimum"] .note{border-left:3px solid #ddd;padding:8px 14px;background:#fff}
+body[data-viewer-layout="minimum"] details{margin-top:16px}
+body[data-viewer-layout="minimum"] summary{cursor:pointer}
+body[data-viewer-layout="minimum"] .empty{padding:30px;background:#fff}
+body[data-viewer-layout="minimum"] .counts{margin:8px 0;font-size:14px}
+body[data-viewer-layout="minimum"] .caseid{font-family:monospace}
+body[data-viewer-layout="minimum"] .toolbar>div{min-width:0}
+body[data-viewer-layout="minimum"] .toolbar>div:last-child{display:flex;flex-shrink:0;gap:5px}
+body[data-viewer-layout="minimum"] .toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body[data-viewer-layout="minimum"] button{border:1px solid #ddd;background:#fff;padding:8px 13px;border-radius:6px;cursor:pointer}
+body[data-viewer-layout="minimum"] button:disabled{opacity:.4;cursor:default}
+@media(max-width:500px){body[data-viewer-layout="minimum"] header,body[data-viewer-layout="minimum"] main{padding:15px}
+body[data-viewer-layout="minimum"] .cards{grid-template-columns:1fr}
+body[data-viewer-layout="minimum"] h1{font-size:23px}
+body[data-viewer-layout="minimum"] select{max-width:100%}}
+body[data-viewer-layout="golden_remaining"] *{box-sizing:border-box}
+body[data-viewer-layout="golden_remaining"]{margin:0;background:#fff;color:#222;font:15px system-ui;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="golden_remaining"] header{padding:18px 24px;background:#fff;color:#222}
+body[data-viewer-layout="golden_remaining"] h1{font-size:23px;margin:0 0 8px}
+body[data-viewer-layout="golden_remaining"] header p{margin:4px 0;color:#222}
+body[data-viewer-layout="golden_remaining"] .toolbar{position:sticky;top:0;z-index:5;padding:12px 22px;background:#fff;box-shadow:0 2px 8px #bcc8d3;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+body[data-viewer-layout="golden_remaining"] select,body[data-viewer-layout="golden_remaining"] button{font:inherit;padding:7px;border:1px solid #ddd;border-radius:6px;background:#fff}
+body[data-viewer-layout="golden_remaining"] button{cursor:pointer}
+body[data-viewer-layout="golden_remaining"] #status{padding:12px 24px;background:#fff;border-bottom:1px solid #e5c797}
+body[data-viewer-layout="golden_remaining"] .notice{font-size:13px;color:#222;padding:10px 24px}
+body[data-viewer-layout="golden_remaining"] #inspector{padding:10px 24px;background:#fff;min-height:42px;font-weight:600}
+body[data-viewer-layout="golden_remaining"] .comparison{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:0 20px 20px}
+body[data-viewer-layout="golden_remaining"] .panel{min-width:0;background:#fff;border:1px solid #ddd;border-radius:6px;overflow:hidden}
+body[data-viewer-layout="golden_remaining"] .panel h2{margin:0;padding:14px 18px;background:#fff;font-size:20px}
+body[data-viewer-layout="golden_remaining"] .panel.detected h2{background:#fff}
+body[data-viewer-layout="golden_remaining"] .metrics,body[data-viewer-layout="golden_remaining"] .legend{padding:8px 16px;line-height:1.8}
+body[data-viewer-layout="golden_remaining"] .legend{font-size:12px;min-height:42px}
+body[data-viewer-layout="golden_remaining"] .chip{display:inline-block;border-left:6px solid var(--c);padding:1px 7px;margin:2px;background:#fff}
+body[data-viewer-layout="golden_remaining"] .caption{font-weight:600;padding:8px 16px;border-top:1px solid #dde4eb}
+body[data-viewer-layout="golden_remaining"] .viewport{overflow:auto;max-height:550px;background:#fff}
+body[data-viewer-layout="golden_remaining"] .drawing{width:100%;min-width:100%}
+body[data-viewer-layout="golden_remaining"] .drawing svg{display:block;width:100%;height:auto}
+body[data-viewer-layout="golden_remaining"] .atom-hit{fill:transparent;stroke:none;pointer-events:all;cursor:pointer}
+body[data-viewer-layout="golden_remaining"] .atom-hit.selected{stroke:#004de5;stroke-width:3;fill:#6cbcff33;background:#ffd700;color:#222}
+body[data-viewer-layout="golden_remaining"] .atom-hit.rawdiff{stroke:#d74731;stroke-width:2;stroke-dasharray:3 2}
+body[data-viewer-layout="golden_remaining"] .atom-hit.selected.rawdiff{stroke:#004de5;stroke-width:4;background:#ffd700;color:#222}
+body[data-viewer-layout="golden_remaining"] details{margin:15px 24px;background:#fff;padding:14px;border-radius:6px}
+body[data-viewer-layout="golden_remaining"] summary{cursor:pointer;font-weight:600}
+body[data-viewer-layout="golden_remaining"] table{border-collapse:collapse;width:100%;font-size:13px}
+body[data-viewer-layout="golden_remaining"] td,body[data-viewer-layout="golden_remaining"] th{text-align:left;padding:7px;border-bottom:1px solid #dfe4e8}
+body[data-viewer-layout="golden_remaining"] tr.diff{background:#fff}
+body[data-viewer-layout="golden_remaining"] tr[data-p]{cursor:pointer}
+body[data-viewer-layout="golden_remaining"] tr:hover{background:#fff}
+body[data-viewer-layout="golden_remaining"] .provenance{font-size:12px;overflow-wrap:anywhere;margin-top:8px}
+body[data-viewer-layout="golden_remaining"] input[type=range]{width:100px}
+@media(max-width:800px){body[data-viewer-layout="golden_remaining"] .comparison{gap:7px;margin:0 6px}
+body[data-viewer-layout="golden_remaining"] .metrics,body[data-viewer-layout="golden_remaining"] .legend{padding:5px;font-size:12px}
+body[data-viewer-layout="golden_remaining"] .panel h2{font-size:16px;padding:10px}
+body[data-viewer-layout="golden_remaining"] .toolbar{padding:8px}
+body[data-viewer-layout="golden_remaining"] header{padding:12px}}
+body[data-viewer-layout="golden_mapping"]{font:16px system-ui;margin:24px;background:#fff;color:#222;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="golden_mapping"] .notice{background:#fff;padding:12px;border-left:5px solid #d55e00}
+body[data-viewer-layout="golden_mapping"] .controls{position:sticky;top:0;z-index:5;background:#fff;padding:10px;box-shadow:0 2px 4px #bbc}
+body[data-viewer-layout="golden_mapping"] select,body[data-viewer-layout="golden_mapping"] button{font:inherit;padding:8px;margin-right:12px}
+body[data-viewer-layout="golden_mapping"] label{margin-right:12px}
+body[data-viewer-layout="golden_mapping"] #inspector{font-weight:600;padding:8px 0;color:#222}
+body[data-viewer-layout="golden_mapping"] .layout{display:grid;grid-template-columns:40% 1fr;gap:18px}
+body[data-viewer-layout="golden_mapping"] .sources{display:grid;gap:12px}
+body[data-viewer-layout="golden_mapping"] article{background:#fff;border:1px solid #ddd;border-radius:6px;padding:10px}
+body[data-viewer-layout="golden_mapping"] article p{margin:6px 0}
+body[data-viewer-layout="golden_mapping"] h3{margin:5px;font-size:18px}
+body[data-viewer-layout="golden_mapping"] h3 span{float:right}
+body[data-viewer-layout="golden_mapping"] svg{width:100%;height:auto}
+body[data-viewer-layout="golden_mapping"] .target{position:sticky;top:112px;align-self:start}
+body[data-viewer-layout="golden_mapping"] details{background:#fff;padding:18px;margin:12px 0}
+body[data-viewer-layout="golden_mapping"] td,body[data-viewer-layout="golden_mapping"] th{padding:7px 15px;text-align:left}
+body[data-viewer-layout="golden_mapping"] tr[data-p]{cursor:pointer}
+body[data-viewer-layout="golden_mapping"] tr.raw-difference{background:#fff}
+body[data-viewer-layout="golden_mapping"] tr.selected{outline:2px solid #173bdf;background:#ffd700;color:#222}
+body[data-viewer-layout="golden_mapping"] section{display:none}
+body[data-viewer-layout="golden_mapping"] .hydrogen-1{display:none}
+body[data-viewer-layout="golden_mapping"] .chip{display:inline-block;margin:4px 10px 4px 0;padding:5px 10px;border-left:9px solid var(--fragment);background:#fff}
+body[data-viewer-layout="golden_mapping"] .atom-hit{fill:transparent;stroke:transparent;pointer-events:all;cursor:pointer}
+body[data-viewer-layout="golden_mapping"] .atom-hit.selected,body[data-viewer-layout="golden_mapping"] .atom-hit:focus{stroke:#173bdf;stroke-width:3;fill:#b8c8ff;fill-opacity:.3;outline:none;background:#ffd700;color:#222}
+body[data-viewer-layout="golden_mapping"].hide-unused .unused{display:none}
+@media(max-width:1000px){body[data-viewer-layout="golden_mapping"] .layout{grid-template-columns:1fr}
+body[data-viewer-layout="golden_mapping"] .target{position:static;grid-row:1}
+body[data-viewer-layout="golden_mapping"] .controls{position:static}}
+body[data-viewer-layout="golden_mapping"] .class-row,body[data-viewer-layout="golden_mapping"] .class-point{cursor:pointer}
+body[data-viewer-layout="golden_mapping"] .class-row:hover{background:#fff}
+body[data-viewer-layout="golden_mapping"] .class-point:hover circle{stroke:#e69f00;stroke-width:4}
+body[data-viewer-layout="golden_mapping"] .overview{border:1px solid #ddd;padding:18px}
+body[data-viewer-layout="golden_mapping"] .class-active{background:#fff;background:#ffd700;color:#222}
+body[data-viewer-layout="search_graph"]{margin:0;background:#fff;color:#222;font:14px system-ui;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="search_graph"] header{padding:14px;background:#fff}
+body[data-viewer-layout="search_graph"] select,body[data-viewer-layout="search_graph"] button,body[data-viewer-layout="search_graph"] input{margin:4px}
+body[data-viewer-layout="search_graph"] #graph{overflow:auto;height:190px;border-bottom:1px solid #526071}
+body[data-viewer-layout="search_graph"] #panels{display:grid;grid-template-columns:1fr 1fr;height:calc(100vh - 350px);min-height:280px}
+body[data-viewer-layout="search_graph"] .panel{position:relative}
+body[data-viewer-layout="search_graph"] .viewer{position:absolute;inset:0}
+body[data-viewer-layout="search_graph"] .label{position:absolute;z-index:2;padding:8px}
+body[data-viewer-layout="search_graph"] #status,body[data-viewer-layout="search_graph"] #legend{padding:8px 14px}
+body[data-viewer-layout="search_graph"] circle{cursor:pointer}
+body[data-viewer-layout="search_graph"] #notice{color:#222}
+body[data-viewer-layout="growth_animation"]{--ink:#203b37;--green:#007f68;--orange:#c96b2c;--blue:#3269a8;--muted:#617771;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="growth_animation"] *{box-sizing:border-box}
+body[data-viewer-layout="growth_animation"]{margin:0;background:#fff;color:#222;font:15px system-ui,-apple-system,sans-serif;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="growth_animation"] main{max-width:1280px;margin:auto;padding:28px}
+body[data-viewer-layout="growth_animation"] header{display:flex;justify-content:space-between;gap:30px;align-items:start}
+body[data-viewer-layout="growth_animation"] .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#222;font-weight:700}
+body[data-viewer-layout="growth_animation"] h1{font-size:32px;margin:8px 0}
+body[data-viewer-layout="growth_animation"] p{color:#222;line-height:1.55;margin:6px 0}
+body[data-viewer-layout="growth_animation"] select,body[data-viewer-layout="growth_animation"] button,body[data-viewer-layout="growth_animation"] input{font:inherit}
+body[data-viewer-layout="growth_animation"] button,body[data-viewer-layout="growth_animation"] select{border:1px solid #ddd;border-radius:6px;background:#ddd;padding:9px 12px;color:#222}
+body[data-viewer-layout="growth_animation"] button{cursor:pointer}
+body[data-viewer-layout="growth_animation"] button:hover{border-color:var(--green)}
+body[data-viewer-layout="growth_animation"] button.primary{background:#fff;color:#222;border-color:var(--green);min-width:84px;background:#ffd700;color:#222}
+body[data-viewer-layout="growth_animation"] .tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+body[data-viewer-layout="growth_animation"] label{display:flex;align-items:center;gap:6px;font-size:13px}
+body[data-viewer-layout="growth_animation"] #stage{background:#fff;border:1px solid #ddd;border-radius:6px;overflow:hidden}
+body[data-viewer-layout="growth_animation"] .stagehead{padding:20px 24px 12px;display:flex;justify-content:space-between;gap:20px;align-items:start}
+body[data-viewer-layout="growth_animation"] h2{font-size:20px;margin:0 0 4px}
+body[data-viewer-layout="growth_animation"] .badge{font-size:12px;white-space:nowrap;border:1px solid #ddd;border-radius:6px;padding:7px 12px;color:#222}
+body[data-viewer-layout="growth_animation"] .stats{display:flex;gap:32px;border-top:1px solid #ddd;padding:12px 24px}
+body[data-viewer-layout="growth_animation"] .stats span{font-size:11px;color:#222;text-transform:uppercase;letter-spacing:.7px}
+body[data-viewer-layout="growth_animation"] .stats b{font-size:20px;margin-right:5px;color:#222}
+body[data-viewer-layout="growth_animation"] .molecules{display:grid;grid-template-columns:1fr 1fr}
+body[data-viewer-layout="growth_animation"] .panel{position:relative;padding:14px 16px 0}
+body[data-viewer-layout="growth_animation"] .panel+.panel{border-left:1px solid #e9eeea}
+body[data-viewer-layout="growth_animation"] .panel h3{font-size:13px;margin:0 10px;color:#222;font-weight:500}
+body[data-viewer-layout="growth_animation"] canvas.mol{width:100%;height:350px;display:block;touch-action:none;cursor:grab}
+body[data-viewer-layout="growth_animation"] .legend{padding:10px 24px;display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid #ddd;font-size:12px;color:#222}
+body[data-viewer-layout="growth_animation"] .dot{display:inline-block;width:9px;height:9px;border-radius:6px;margin-right:5px}
+body[data-viewer-layout="growth_animation"] .graphrow{display:flex;align-items:center;padding:8px 24px;background:#fff;gap:20px}
+body[data-viewer-layout="growth_animation"] .graphrow p{font-size:12px;max-width:220px}
+body[data-viewer-layout="growth_animation"] .graphrow canvas{width:100%;height:96px;min-width:0}
+body[data-viewer-layout="growth_animation"] .timeline{display:flex;align-items:center;gap:15px;margin-top:18px}
+body[data-viewer-layout="growth_animation"] #scrub{flex:1;accent-color:var(--green)}
+body[data-viewer-layout="growth_animation"] #counter{font-variant-numeric:tabular-nums;font-size:13px;min-width:62px}
+body[data-viewer-layout="growth_animation"] #steps{flex:1;min-width:220px}
+body[data-viewer-layout="growth_animation"] .note{font-size:12px;margin-top:14px;max-width:1000px}
+body[data-viewer-layout="growth_animation"] #hover{font-size:12px;min-height:20px;padding:0 24px;color:#222}
+@media(max-width:700px){body[data-viewer-layout="growth_animation"] main{padding:15px}
+body[data-viewer-layout="growth_animation"] header{display:block}
+body[data-viewer-layout="growth_animation"] h1{font-size:25px}
+body[data-viewer-layout="growth_animation"] .molecules{grid-template-columns:1fr}
+body[data-viewer-layout="growth_animation"] .panel+.panel{border-left:0;border-top:1px solid #eee}
+body[data-viewer-layout="growth_animation"] canvas.mol{height:300px}
+body[data-viewer-layout="growth_animation"] .stats{gap:12px;flex-wrap:wrap}
+body[data-viewer-layout="growth_animation"] .stagehead{padding:16px}
+body[data-viewer-layout="growth_animation"] .badge{display:none}
+body[data-viewer-layout="growth_animation"] .graphrow{display:block}
+body[data-viewer-layout="growth_animation"] .graphrow p{max-width:none;margin-bottom:8px}
+body[data-viewer-layout="growth_animation"] .timeline{flex-wrap:wrap}
+body[data-viewer-layout="growth_animation"] .timeline #steps{flex-basis:100%;min-width:0;max-width:100%}}
+body[data-viewer-layout="typed_ts"] *{box-sizing:border-box}
+body[data-viewer-layout="typed_ts"],body[data-viewer-layout="typed_ts"]{height:100%;margin:0;font:13px system-ui;color:#222;background:#fff;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="typed_ts"]{display:grid;grid-template-rows:auto minmax(320px,52vh) 1fr;overflow:hidden;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="typed_ts"] header{background:#fff;color:#222;padding:9px 14px;display:flex;gap:15px;align-items:center}
+body[data-viewer-layout="typed_ts"] h1{font-size:16px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-viewer-layout="typed_ts"] select{padding:5px}
+body[data-viewer-layout="typed_ts"] #events{color:#222;margin-left:auto}
+body[data-viewer-layout="typed_ts"] #views{display:grid;grid-template-columns:1fr 1fr 1fr;min-height:0}
+body[data-viewer-layout="typed_ts"] .panel{position:relative;border-right:1px solid #ddd;background:#fff}
+body[data-viewer-layout="typed_ts"] .panel:last-child{border:0}
+body[data-viewer-layout="typed_ts"] .label{position:absolute;z-index:2;color:#222;background:#fff;padding:6px 9px;border-radius:6px}
+body[data-viewer-layout="typed_ts"] .viewer{position:absolute;inset:0}
+body[data-viewer-layout="typed_ts"] #lower{min-height:0;overflow:auto;background:#fff;border-top:1px solid #cbd5e1}
+body[data-viewer-layout="typed_ts"] table{border-collapse:collapse;width:100%}
+body[data-viewer-layout="typed_ts"] th{position:sticky;top:0;background:#fff;z-index:2}
+body[data-viewer-layout="typed_ts"] th,body[data-viewer-layout="typed_ts"] td{padding:6px 8px;border-bottom:1px solid #ddd;text-align:right;white-space:nowrap}
+body[data-viewer-layout="typed_ts"] th:nth-child(2),body[data-viewer-layout="typed_ts"] td:nth-child(2){text-align:left}
+body[data-viewer-layout="typed_ts"] tbody tr{cursor:pointer}
+body[data-viewer-layout="typed_ts"] tbody tr:hover{background:#fff}
+body[data-viewer-layout="typed_ts"] tbody tr.active{background:#fff;background:#ffd700;color:#222}
+body[data-viewer-layout="typed_ts"] .score{font-weight:700}
+body[data-viewer-layout="typed_ts"] .missing{color:#222}
+@media(max-width:850px){body[data-viewer-layout="typed_ts"]{grid-template-rows:auto minmax(500px,65vh) 1fr;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="typed_ts"] #views{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}}
+body[data-viewer-layout="chirality"]{font-family:-apple-system,sans-serif;margin:14px;background:#fff;color:#222;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="chirality"] h2{margin:0 0 4px}
+body[data-viewer-layout="chirality"] .sub{font:12px ui-monospace,monospace;color:#222;margin-bottom:10px}
+body[data-viewer-layout="chirality"] .controls,body[data-viewer-layout="chirality"] .panel,body[data-viewer-layout="chirality"] .details{background:#fff;border:1px solid #ddd;border-radius:6px;padding:9px}
+body[data-viewer-layout="chirality"] .controls{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+body[data-viewer-layout="chirality"] .controls select{max-width:550px}
+body[data-viewer-layout="chirality"] select,body[data-viewer-layout="chirality"] label{font:12px ui-monospace,monospace}
+body[data-viewer-layout="chirality"] .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+body[data-viewer-layout="chirality"] .viewer{height:520px;position:relative}
+body[data-viewer-layout="chirality"] .viewer>div{position:absolute;inset:0}
+body[data-viewer-layout="chirality"] .ph{font-weight:650}
+body[data-viewer-layout="chirality"] .details{margin-top:10px;font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap}
+body[data-viewer-layout="chirality"] .legend{font-size:12px;margin:5px 0}
+body[data-viewer-layout="chirality"] .center{color:#222}
+body[data-viewer-layout="chirality"] .neighbor{color:#222}
+body[data-viewer-layout="chirality"] .mutable{color:#222}
+body[data-viewer-layout="appendix"]{ font-family: Arial, sans-serif; margin: 12px; background:#fff; color:#222; ;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="appendix"] .ctl{ background:#fff; border: 1px solid #ddd; border-radius:6px; padding: 8px 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+body[data-viewer-layout="appendix"] select{ min-width: 520px; max-width: 70vw; padding: 4px 6px; }
+body[data-viewer-layout="appendix"] input[type="text"]{ padding: 4px 6px; width: 180px; }
+body[data-viewer-layout="appendix"] button{ padding: 4px 8px; }
+body[data-viewer-layout="appendix"] .row{ display: flex; gap: 12px; margin-top: 12px; }
+body[data-viewer-layout="appendix"] .pane{ flex: 1; min-width: 0; background:#fff; border: 1px solid #ddd; border-radius:6px; padding: 8px; }
+body[data-viewer-layout="appendix"] .viewer{ width: 100%; height: 540px; position: relative; }
+body[data-viewer-layout="appendix"] h2{ margin: 0 0 10px; font-size: 18px; }
+body[data-viewer-layout="appendix"] h3{ margin: 0 0 4px; font-size: 14px; }
+body[data-viewer-layout="appendix"] .stats{ font-size: 12px; color:#222; line-height: 1.35; min-height: 34px; }
+body[data-viewer-layout="appendix"] .legend span{ display: inline-block; border-radius:6px; padding: 2px 7px; font-size: 12px; margin-left: 4px; }
+body[data-viewer-layout="appendix"] .broken{ background:#fff; color:#222; }
+body[data-viewer-layout="appendix"] .formed{ background:#fff; color:#222; }
+body[data-viewer-layout="appendix"] .core{ background:#fff; color:#222; }
+body[data-viewer-layout="anchor"],body[data-viewer-layout="anchor"]{margin:0;padding:0;font-family:-apple-system,sans-serif;background:#fff;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="anchor"]{padding:14px;box-sizing:border-box;background:#fafafa;color:#222;font-family:-apple-system,sans-serif}
+body[data-viewer-layout="anchor"] h2{margin:0 0 4px;font-size:18px}
+body[data-viewer-layout="anchor"] .topbar{display:flex;gap:10px;align-items:stretch;margin-bottom:14px}
+body[data-viewer-layout="anchor"] .mech-sel{flex:1;background:#fff;padding:10px;border:1px solid #ddd;border-radius:6px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+body[data-viewer-layout="anchor"] .mech-sel span{font-size:13px;margin-right:2px;color:#222}
+body[data-viewer-layout="anchor"] .mech-sel label{display:flex;align-items:center;gap:6px;font-family:ui-monospace,monospace;font-size:12px;color:#222}
+body[data-viewer-layout="anchor"] .mech-sel input[type="file"]{max-width:260px;font-size:12px}
+body[data-viewer-layout="anchor"] .mech-sel button,body[data-viewer-layout="anchor"] .download-all,body[data-viewer-layout="anchor"] .dl{border:1px solid #ddd;background:#ddd;border-radius:6px;cursor:pointer;font-family:ui-monospace,monospace;color:#222}
+body[data-viewer-layout="anchor"] .mech-sel button{padding:6px 12px;font-size:12px}
+body[data-viewer-layout="anchor"] .mech-sel button.active{background:#fff;border-color:#ddd;font-weight:600;background:#ffd700;color:#222}
+body[data-viewer-layout="anchor"] .download-all{padding:0 16px;border-color:#ddd;border-radius:6px;font-size:12px}
+body[data-viewer-layout="anchor"] .download-all:hover,body[data-viewer-layout="anchor"] .dl:hover,body[data-viewer-layout="anchor"] .mech-sel button:hover{background:#fff}
+body[data-viewer-layout="anchor"] .index-toggle{display:flex;align-items:center;gap:6px;padding:0 12px;border:1px solid #ddd;background:#ddd;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;color:#222;white-space:nowrap}
+body[data-viewer-layout="anchor"] .index-toggle input{margin:0}
+body[data-viewer-layout="anchor"] .work-row{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;align-items:start}
+body[data-viewer-layout="anchor"] .ref-row{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+body[data-viewer-layout="anchor"] .panel{background:#fff;border:1px solid #ddd;border-radius:6px;padding:6px 8px 8px}
+body[data-viewer-layout="anchor"] .ph{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px;gap:8px}
+body[data-viewer-layout="anchor"] .ph .lbl{font-weight:600;font-size:13px}
+body[data-viewer-layout="anchor"] .ph .rk{font-family:ui-monospace,monospace;color:#222;white-space:nowrap}
+body[data-viewer-layout="anchor"] .dl{padding:3px 7px;margin-left:6px;font-size:11px}
+body[data-viewer-layout="anchor"] .vw{position:relative;width:100%;height:300px}
+body[data-viewer-layout="anchor"] .vwbox{position:absolute;inset:0}
+body[data-viewer-layout="anchor"] .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#222;font-family:ui-monospace,monospace;font-size:12px}
+body[data-viewer-layout="anchor"] .meta{font-family:ui-monospace,monospace;font-size:11px;color:#222;padding:3px 0 0;line-height:1.4}
+body[data-viewer-layout="anchor"] .meta b{color:#222}
+body[data-viewer-layout="anchor"] .side{display:grid;gap:12px}
+body[data-viewer-layout="anchor"] .select-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body[data-viewer-layout="anchor"] .select-cell{border:1px solid #ddd;border-radius:6px;padding:8px;background:#fff;min-height:52px}
+body[data-viewer-layout="anchor"] .select-cell .k{font-family:ui-monospace,monospace;font-size:11px;color:#222;margin-bottom:4px}
+body[data-viewer-layout="anchor"] .select-cell .v{font-size:15px;font-weight:600;color:#222}
+body[data-viewer-layout="anchor"] table{width:100%;border-collapse:collapse;font-family:ui-monospace,monospace;font-size:12px}
+body[data-viewer-layout="anchor"] th,body[data-viewer-layout="anchor"] td{border-bottom:1px solid #ddd;padding:6px;text-align:left;vertical-align:middle}
+body[data-viewer-layout="anchor"] th{color:#222;font-weight:600;background:#fff;position:sticky;top:0}
+body[data-viewer-layout="anchor"] .pairs{max-height:calc(100vh - 430px);overflow:auto}
+body[data-viewer-layout="anchor"] .swatch{display:inline-block;width:10px;height:10px;border-radius:6px;margin-right:6px;border:1px solid rgba(0,0,0,.25);vertical-align:-1px}
+body[data-viewer-layout="anchor"] textarea{width:100%;height:74px;resize:vertical;border:1px solid #ddd;border-radius:6px;padding:7px;font-family:ui-monospace,monospace;font-size:12px;color:#222;box-sizing:border-box}
+body[data-viewer-layout="anchor"] .exports{display:grid;gap:8px}
+body[data-viewer-layout="anchor"] .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+body[data-viewer-layout="anchor"] .danger{color:#222}
+body[data-viewer-layout="anchor"] .toast{position:fixed;right:14px;bottom:14px;background:#fff;color:#222;padding:8px 11px;border-radius:6px;font-size:13px;opacity:0;transform:translateY(6px);transition:opacity .14s ease,transform .14s ease;pointer-events:none;z-index:20}
+body[data-viewer-layout="anchor"] .toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1100px){body[data-viewer-layout="anchor"] .work-row{grid-template-columns:1fr}
+body[data-viewer-layout="anchor"] .pairs{max-height:280px}}
+@media(max-width:760px){body[data-viewer-layout="anchor"] .topbar{flex-wrap:wrap}
+body[data-viewer-layout="anchor"] .ref-row{grid-template-columns:1fr}
+body[data-viewer-layout="anchor"] .mech-sel input[type="file"]{max-width:180px}
+body[data-viewer-layout="anchor"] .download-all,body[data-viewer-layout="anchor"] .index-toggle{height:32px}
+body[data-viewer-layout="anchor"] .vw{height:260px}}
+</style><style>
+html,body{color:#25253a;background:#fff}
+body{padding:12px}
+.topbar{display:flex;align-items:center;margin-bottom:10px}
+#mech-sel,.topbar label:not(:has(#showAtomIndices)),#downloadAllBtn,.bond-legend,.interp-panel,#r_meta,#p_meta,#event-details{display:none!important}
+.index-toggle{padding:4px 8px;font:inherit;font-size:13px}
+#ref-row{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+#ref-row .vw{height:clamp(240px,64vh,415px)}
+.panel{min-width:0}
+.ph{align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}
+.ph .dl{color:#493881;text-decoration:underline;display:inline-block;padding:3px 6px}
+#comparison-note{margin:6px 0 10px;font:inherit;font-size:13px}
+h2{font-size:15px}
+@media (max-width:540px){#ref-row{grid-template-columns:minmax(0,1fr)}#ref-row .vw{height:242px}}
+</style></head><body>
+<h2>Yohimbine · Gemini 4 Neon</h2><p id="comparison-note" class="meta"></p>
+<div class="topbar">
+  <div class="mech-sel" id="mech-sel"></div>
+  <label class="index-toggle"><input type="checkbox" id="showAtomIndices"> Atom labels</label>
+  <label class="index-toggle"><input type="checkbox" id="showDegeneracy"> Degeneracy</label>
+  <label class="index-toggle"><input type="checkbox" id="onlyBondChanges"> Highlight only breaking / forming</label>
+  <label class="index-toggle"><input type="checkbox" id="rOrdered"> R-order + spatial alignment</label>
+  <button class="download-all" id="downloadAllBtn">Download</button>
+</div>
+<p class="bond-legend"><span class="bond-loss">Red: breaking / weakening</span> · <span class="bond-gain">Green: forming / strengthening</span></p>
+<div class="ref-row" id="ref-row">
+  <div class="panel"><div class="ph"><span class="lbl">Ground truth</span><span class="rk"><a class="dl" href="reference.xyz" download>XYZ</a></span></div>
+    <div class="vw"><div id="vw_R" class="vwbox"></div></div>
+    <div class="meta" id="r_meta"></div></div>
+  <div class="panel"><div class="ph"><span class="lbl">Gemini 4 Neon answer</span><span class="rk" id="prod_label">static <button class="dl" onclick="downloadP()">XYZ</button></span></div>
+    <div class="vw"><div id="vw_P" class="vwbox"></div></div>
+    <div class="meta" id="p_meta"></div></div>
+  <div class="panel" id="gt_panel"><div class="ph"><span class="lbl">Ground-truth TS</span><span class="rk" id="gt_S">S=? <button class="dl" onclick="downloadGT()">XYZ</button></span></div>
+    <div class="vw"><div id="vw_GT" class="vwbox"></div></div>
+    <div class="meta" id="gt_meta"></div></div>
+</div>
+<div class="panel interp-panel" id="interp-panel">
+  <div class="ph"><span class="lbl">R&rarr;P internal-coordinate interpolation</span><span class="rk" id="interp_method"></span></div>
+  <div class="vw"><div id="vw_interp" class="vwbox"></div></div>
+  <div class="interp-controls">
+    <button class="dl" id="interpPlayBtn">Play</button>
+    <input type="range" id="interpFrame" min="0" max="20" value="0" step="1">
+    <span class="rk" id="interp_t">t=0.00</span>
+    <label class="index-toggle"><input type="checkbox" id="showClashHighlights"> Highlight clashes</label>
+  </div>
+  <div class="meta" id="interp_meta"></div>
+</div>
+<div class="ig-grid" id="grid"></div><details id="event-details" open hidden><summary>Bond changes</summary><div id="event-table"></div><details><summary>Saved atom mapping and provenance</summary><pre id="witness"></pre></details></details>
+<script>
+const DATA = {"step":"Yohimbine \u00b7 Gemini 4 Neon","note":"Verifier: Pass. Bonds are displayed from Wiberg bond orders.","n_atoms":52,"default_mech_id":1,"include_gt":false,"reactant":{"elements":["O","O","O","N","N","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H"],"coords":[[4.9055,0.1092,-1.1173],[4.1971,-2.5941,0.6111],[2.4334,-2.3042,-0.8525],[-0.2786,2.0708,0.0548],[-2.1965,-1.1128,-0.3866],[2.0917,0.3638,-0.1419],[2.1486,1.8176,0.3753],[0.6847,-0.2079,0.1134],[-0.3895,0.6976,-0.5113],[3.2059,-0.4749,0.5137],[1.0287,2.6646,-0.2497],[3.5268,2.4405,0.1227],[4.5937,0.1446,0.277],[4.6387,1.5981,0.7526],[-1.7786,0.1836,-0.2843],[-1.3866,2.9416,-0.3923],[-2.8758,0.9705,-0.0026],[-2.7463,2.4454,0.1546],[3.2098,-1.884,-0.0053],[-4.0058,0.1156,0.1017],[-3.5523,-1.1853,-0.143],[-5.3732,0.3157,0.3774],[-4.4043,-2.2955,-0.1256],[-6.2349,-0.7867,0.3989],[-5.7558,-2.0713,0.151],[4.3136,-3.9624,0.2083],[2.249,0.374,-1.2306],[1.989,1.8036,1.4644],[0.5142,-0.3037,1.195],[0.5686,-1.2109,-0.3007],[-0.2316,0.739,-1.5991],[3.0096,-0.5286,1.5934],[1.0813,3.6746,0.1758],[1.174,2.7597,-1.3337],[3.5624,3.4525,0.5435],[3.7026,2.5401,-0.9557],[5.372,-0.424,0.7985],[5.6048,2.0481,0.4953],[4.5432,1.6286,1.8448],[-1.4162,2.9833,-1.4895],[-1.237,3.9672,-0.0333],[-3.5603,2.9606,-0.3673],[-2.8236,2.6935,1.2205],[-1.6088,-1.9048,-0.6073],[5.7916,0.4937,-1.2295],[-5.7615,1.3114,0.5718],[-4.0332,-3.2963,-0.3194],[-7.2902,-0.6373,0.6112],[-6.4431,-2.9132,0.1721],[5.133,-4.4145,0.7733],[4.5467,-4.024,-0.8589],[3.39,-4.5038,0.4346]],"wbo":[[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9830242752787781,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8998990529373104,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.16909581294810425,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.1167433974158973,0.0,0.0,0.0,0.0,0.0,0.0,0.9574356868508038,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.16909581294810425,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.7597856728748829,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.982772616690988,0.0,1.0036095607679716,0.0,0.0,0.0,0.0,0.9982311218948499,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.1852731628047894,0.0,0.0,0.0,0.0,0.0,1.158811903010055,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9432737512343069,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.9848524264883028,0.9953233129731677,0.0,0.9814852364823768,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9632268137684727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.9848524264883028,0.0,0.0,0.0,0.0,0.9918157044425492,0.9970361027763167,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.96561865331769,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.9953233129731677,0.0,0.0,0.9855176078344728,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9760037339342702,0.9660619481093408,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.982772616690988,0.0,0.0,0.0,0.9855176078344728,0.0,0.0,0.0,0.0,0.0,0.0,1.0020390020466452,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9404869040363536,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.9814852364823768,0.0,0.0,0.0,0.0,0.0,0.0,0.9641257000704417,0.0,0.0,0.0,0.0,0.0,0.9684480921987876,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9422449930570593,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,1.0036095607679716,0.0,0.0,0.9918157044425492,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9716703802148555,0.9650495577054901,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.9970361027763167,0.0,0.0,0.0,0.0,0.0,0.0,1.0071119930469108,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9758815600035361,0.9757653583813385,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.9830242752787781,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9641257000704417,0.0,0.0,0.0,0.9894639485253656,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9622243326326014,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0071119930469108,0.9894639485253656,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9733141103863839,0.9758545272958518,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,1.1852731628047894,0.0,0.0,0.0,1.0020390020466452,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5377776201628703,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.9982311218948499,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9981182748066862,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9696375073364354,0.9750402077551545,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5377776201628703,0.0,0.0,1.0176863062156976,0.0,1.2150411725026309,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9981182748066862,1.0176863062156976,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9687064787540365,0.9639897479489123,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,1.1167433974158973,1.7597856728748829,0.0,0.0,0.0,0.0,0.0,0.0,0.9684480921987876,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2150411725026309,0.0,0.0,0.0,1.2533142945147346,1.3223509429527587,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,1.158811903010055,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2533142945147346,0.0,0.0,1.3436597980976328,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.3223509429527587,0.0,0.0,0.12175652860905725,1.491235924024489,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9716275249116374,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.3436597980976328,0.12175652860905725,0.0,0.0,1.4750215504783868,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9700685213214506,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.491235924024489,0.0,0.0,1.3902508610591071,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9718521013736766,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.4750215504783868,1.3902508610591071,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9719343898975331,0.0,0.0,0.0],[0.0,0.9574356868508038,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9816825597761596,0.9781962591294728,0.9785568551838715],[0.0,0.0,0.0,0.0,0.0,0.9632268137684727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.96561865331769,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9760037339342702,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9660619481093408,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9404869040363536,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9422449930570593,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9716703802148555,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9650495577054901,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9758815600035361,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9757653583813385,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9622243326326014,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9733141103863839,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9758545272958518,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9696375073364354,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9750402077551545,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9687064787540365,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9639897479489123,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.9432737512343069,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.8998990529373104,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9716275249116374,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9700685213214506,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9718521013736766,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9719343898975331,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9816825597761596,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9781962591294728,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9785568551838715,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],"atom_indices":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52]},"product":{"elements":["C","O","C","O","C","C","O","C","C","C","C","N","C","C","C","C","N","C","C","C","C","C","C","C","C","C","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H","H"],"coords":[[2.53161223493516,4.23991163461875,0.41768366467879],[2.67547253651543,2.8954854692751,-0.02467091820971],[2.81422566117738,1.96600824460896,0.9209199629802],[2.81934780033129,2.2187903586838,2.10417171808238],[2.97884921155008,0.58600656432258,0.33855993858261],[4.25789025298952,-0.05944076196354,0.92772028866756],[4.20021811254218,-0.17488628419925,2.32266536982564],[4.4402429716723,-1.45726724174979,0.33249828179213],[3.22116133536085,-2.32603262863288,0.62529572217398],[1.95270073475575,-1.68302872370675,0.07075851048101],[0.71514517091523,-2.53308886152546,0.35923459922803],[-0.456747378179,-1.90724668431995,-0.21626872198874],[-1.6275994019257,-2.76722010890072,-0.22467703112964],[-2.67649931860487,-2.21411261028059,-1.19192401282097],[-2.90002652516561,-0.7804876157153,-0.85227520589076],[-1.99582162666619,-0.07764833516096,-0.1114668376419],[-2.44547356707736,1.20566130887432,0.07815014985246],[-3.65238792049252,1.34547022182003,-0.54931741689622],[-4.49375569852851,2.44477601519049,-0.64498203071387],[-5.66627523954952,2.29309268980792,-1.35490645881684],[-5.99803538177927,1.07659886056292,-1.95668235164899],[-5.16862233571861,-0.01881382664917,-1.86575848075936],[-3.97563578342797,0.10417405718422,-1.15497686886329],[-0.71343942363247,-0.62389966154184,0.42165118980389],[0.46456017321902,0.31684091677127,0.14063485042331],[1.76060475111897,-0.2898216232221,0.67068772801394],[1.76344770666046,4.30498214789758,1.19079870413281],[2.24964673436625,4.82070558218029,-0.45643620206512],[3.47507808083285,4.60350185999974,0.82938732149828],[3.08435741703682,0.67907269596332,-0.74507009457446],[5.12168931508086,0.57036647034135,0.64203063973456],[3.83571491131562,0.64946698854949,2.68230561151786],[4.59574994044245,-1.36839193935448,-0.74375288711218],[5.32852534803318,-1.90512600673155,0.77806392244251],[3.12827196521755,-2.43868646282477,1.70636592206205],[3.36016995232242,-3.31631242900538,0.18820563468461],[2.04052561308566,-1.58275445058828,-1.01635985741074],[0.611535452962,-2.67591758891143,1.45164179723806],[0.83970527602759,-3.51778678595178,-0.09804770315585],[-2.06985741871537,-2.85696630391679,0.78386525162458],[-1.31530447386287,-3.76294215136385,-0.54697142234085],[-3.60310379462081,-2.78583704004365,-1.1103024599228],[-2.30951058083784,-2.30490584540952,-2.21810519553917],[-1.97556120346217,1.92207465557895,0.60348945043951],[-4.23743783238532,3.38555796646189,-0.17922385557924],[-6.34325771753349,3.12940896022211,-1.44928312026593],[-6.92653871623458,1.00138260044383,-2.50373793421232],[-5.43142873276174,-0.95565745878939,-2.33434252121334],[-0.80293537897082,-0.74696617321007,1.52603007479355],[0.28354208294279,1.28453826147134,0.61375184157654],[0.53946811113776,0.46737600035685,-0.93797328051398],[1.69579659558932,-0.38000592751807,1.76094372295459]],"wbo":[[0.0,0.9532770200481167,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9770689636179539,0.9813586200348527,0.9765404613022162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.9532770200481167,0.0,1.14468373169179,0.16918036438568684,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,1.14468373169179,0.0,1.7154825499849122,0.9704756343854853,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.16918036438568684,1.7154825499849122,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.9704756343854853,0.0,0.0,0.9469372752957057,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9602823456786991,0.0,0.0,0.0,0.9645014664564615,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.9469372752957057,0.0,1.0118783303190948,0.9884718646411005,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9580550040349367,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,1.0118783303190948,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.8606765248574967,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.9884718646411005,0.0,0.0,1.008353516115755,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9769684006375285,0.9728595213718174,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.008353516115755,0.0,0.9972280386988904,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9737933611650318,0.9757313403636233,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9972280386988904,0.0,0.9893550936509591,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9849522636478807,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.964619571706123,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9893550936509591,0.0,1.0060217080690512,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9614191899471124,0.9704777603300432,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0060217080690512,0.0,1.0009049482900203,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9944971125762008,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0009049482900203,0.0,0.9991808983072031,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.966431313189795,0.9729768213789873,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9991808983072031,0.0,1.015054360771663,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9694113948997486,0.9629017563173603,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.015054360771663,0.0,1.5541225223580954,0.0,0.0,0.0,0.0,0.0,0.0,1.2069631620726997,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.5541225223580954,0.0,1.1697855850951757,0.0,0.0,0.0,0.0,0.0,0.0,1.0015256081127542,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.1697855850951757,0.0,1.1687424440102074,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9451309768259477,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.1687424440102074,0.0,1.3464074012456728,0.0,0.0,0.0,1.240959323098466,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.3464074012456728,0.0,1.4852571799329906,0.0,0.11120539056165982,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9686448834110712,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.4852571799329906,0.0,1.375498427939137,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9722882000119442,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.375498427939137,0.0,1.5003455781261266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9719139604861626,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.11120539056165982,0.0,1.5003455781261266,0.0,1.3331954365097474,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9696908772696992,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2069631620726997,0.0,0.0,1.240959323098466,0.0,0.0,0.0,1.3331954365097474,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9944971125762008,0.0,0.0,0.0,1.0015256081127542,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9800618038697075,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9363814913515754,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9800618038697075,0.0,0.9964720079966312,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9723942297997754,0.9750920374778692,0.0],[0.0,0.0,0.0,0.0,0.9602823456786991,0.0,0.0,0.0,0.0,0.9849522636478807,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9964720079966312,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9617394215054647],[0.9770689636179539,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.9813586200348527,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.9765404613022162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.9645014664564615,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.9580550040349367,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.8606765248574967,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9769684006375285,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9728595213718174,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9737933611650318,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9757313403636233,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.964619571706123,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9614191899471124,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9704777603300432,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.966431313189795,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9729768213789873,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9694113948997486,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9629017563173603,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9451309768259477,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9686448834110712,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9722882000119442,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9719139604861626,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9696908772696992,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9363814913515754,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9723942297997754,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9750920374778692,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.9617394215054647,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],"atom_indices":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52]},"mechanisms":[{"id":1,"label":"Neon","igs":[],"gt":null,"broken_bonds_R":[],"formed_bonds_R":[],"formed_bonds_P":[],"mapping_RP":{"0":6,"1":1,"2":3,"3":11,"4":16,"5":25,"6":9,"7":24,"8":23,"9":4,"10":10,"11":8,"12":5,"13":7,"14":15,"15":12,"16":14,"17":13,"18":2,"19":22,"20":17,"21":21,"22":18,"23":20,"24":19,"25":0,"26":51,"27":36,"28":49,"29":50,"30":48,"31":29,"32":37,"33":38,"34":34,"35":35,"36":30,"37":32,"38":33,"39":39,"40":40,"41":41,"42":42,"43":43,"44":31,"45":47,"46":44,"47":46,"48":45,"49":26,"50":27,"51":28}}]};
+let currentMechId = DATA.default_mech_id;
+let showAtomIndices = false;
+let showDegeneracy = false;
+let onlyBondChanges = !!DATA.only_break_form_highlights;
+let rOrdered = false;
+let interpPlayTimer = null;
+let interpViewer = null;
+let interpViewerMechId = null;
+let showClashHighlights = false;
+const elements = DATA.reactant.elements;
+const xyzR_static = DATA.reactant.coords;
+function findMech(id) { return DATA.mechanisms.find(m=>m.id===id); }
+function productFrame(mech) {
+ const ordered = mech.product_xyz_in_R_aligned || mech.product_xyz_in_R;
+ const aligned = !!(rOrdered && ordered);
+ return {aligned, elements:aligned ? DATA.reactant.elements : DATA.product.elements,
+         xyz:aligned ? ordered : DATA.product.coords};
+}
+function xyzText(els, xyz, comment) { let s = els.length+"\n"+(comment||"frame")+"\n"; for (let i=0;i<xyz.length;i++) s += els[i]+"  "+xyz[i][0].toFixed(6)+"  "+xyz[i][1].toFixed(6)+"  "+xyz[i][2].toFixed(6)+"\n"; return s; }
+function buildBody(els, xyz) { return xyzText(els, xyz, "frame"); }
+function buildBodyAt(els, xyz, disp, scale) { let out = []; for (let i=0;i<xyz.length;i++) { const x=xyz[i][0]+scale*disp[i][0], y=xyz[i][1]+scale*disp[i][1], z=xyz[i][2]+scale*disp[i][2]; out.push([x,y,z]); } return xyzText(els, out, "frame"); }
+function xyzAt(xyz, disp, scale) { return xyz.map((p,i)=>[p[0]+scale*disp[i][0], p[1]+scale*disp[i][1], p[2]+scale*disp[i][2]]); }
+function safeName(s) { return String(s).replace(/[^A-Za-z0-9_.-]+/g, "_").replace(/^_+|_+$/g, "") || "item"; }
+function downloadBlob(name, blob) { const a = document.createElement("a"); const url = URL.createObjectURL(blob); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 1000); }
+function downloadText(name, text) { downloadBlob(name, new Blob([text], {type:"chemical/x-xyz"})); }
+function downloadXYZ(name, els, xyz, comment) { if (!els || !xyz) return; downloadText(name, xyzText(els, xyz, comment)); }
+function downloadR() { downloadXYZ(safeName(DATA.step)+"_R.xyz", DATA.reactant.elements, DATA.reactant.coords, DATA.step+" R"); }
+function downloadP() { const mech = findMech(currentMechId), frame = productFrame(mech); if (frame.aligned) downloadXYZ(safeName(DATA.step)+"_P_R_aligned_mech"+mech.id+".xyz", frame.elements, frame.xyz, DATA.step+" P R-ordered and spatially aligned mech "+mech.id); else downloadXYZ(safeName(DATA.step)+"_P_native.xyz", frame.elements, frame.xyz, DATA.step+" P native"); }
+function targetFrame(item, mech) { if (!item) return {aligned:false, elements:elements, xyz:null, disp:null, broken:[], formed:[], core:[], label:"missing"}; const nativeEls = item.elements || elements; const nativeXYZ = item.xyz || null; const nativeDisp = item.picked_disp || null; if (!nativeXYZ) return {aligned:false, elements:nativeEls, xyz:item.xyz_in_R || null, disp:item.picked_disp_R || null, broken:item.broken_bonds_T || mech.broken_bonds_R || [], formed:item.formed_bonds_T || mech.formed_bonds_R || [], core:item.core_atoms_T || mech.core_atoms || [], label:"native"}; if (!rOrdered) return {aligned:false, elements:nativeEls, xyz:nativeXYZ, disp:nativeDisp, broken:item.broken_bonds_T || mech.broken_bonds_R || [], formed:item.formed_bonds_T || mech.formed_bonds_R || [], core:item.core_atoms_T || mech.core_atoms || [], label:"native"}; const n = nativeXYZ.length; const perm = Array(n).fill(null); const used = new Set(); const cmap = item.core_map || {}; for (const rk of Object.keys(cmap)) { const r = parseInt(rk), t = parseInt(cmap[rk]); if (Number.isInteger(r) && Number.isInteger(t) && r >= 0 && r < n && t >= 0 && t < n && !used.has(t)) { perm[r] = t; used.add(t); } } for (let r = 0; r < n; r++) { if (perm[r] !== null) continue; const want = elements[r]; let pick = -1; for (let t = 0; t < n; t++) { if (!used.has(t) && nativeEls[t] === want) { pick = t; break; } } if (pick < 0) for (let t = 0; t < n; t++) { if (!used.has(t)) { pick = t; break; } } if (pick >= 0) { perm[r] = pick; used.add(pick); } } const orderedXYZ = perm.map(t => nativeXYZ[t]); const orderedDisp = nativeDisp ? perm.map(t => nativeDisp[t]) : null; return {aligned:true, elements:elements, xyz:orderedXYZ, disp:orderedDisp, broken:mech.broken_bonds_R || [], formed:mech.formed_bonds_R || [], core:mech.core_atoms || [], label:"R-ordered"}; }
+function downloadTargetXYZ(name, item, mech, comment) { const frame = targetFrame(item, mech); downloadXYZ(name, frame.elements, frame.xyz, comment+" "+frame.label); }
+function targetSuffix() { return rOrdered ? "_R_ordered" : "_native"; }
+function downloadGT() { const mech = findMech(currentMechId); if (mech.gt) downloadTargetXYZ(safeName(DATA.step)+"_GT_mech"+mech.id+targetSuffix()+".xyz", mech.gt, mech, DATA.step+" GT mech "+mech.id); }
+function downloadIG(ig) { const mech = findMech(currentMechId); downloadTargetXYZ(safeName(DATA.step)+"_"+safeName(ig.label)+targetSuffix()+".xyz", ig, mech, DATA.step+" "+ig.label); }
+function isFiniteNumber(v) { return typeof v === "number" && isFinite(v); }
+function formatEnergy(v) { return isFiniteNumber(v) ? v.toFixed(8)+" Eh" : "n/a"; }
+function formatFreq(v) { return isFiniteNumber(v) ? v.toFixed(0)+" cm^-1" : "n/a"; }
+function structureMeta(item) { const meta = (item && item.metadata) ? item.metadata : item; if (!meta) return "<b>E</b>=n/a"; return "<b>E</b>="+formatEnergy(meta.energy_hartree); }
+function freqSummaryText(item) { if (!item || !item.frequency_summary) return ""; const fs = item.frequency_summary; const imag = fs.imaginary_cm1 || []; if (imag.length) return imag.map(formatFreq).join(", "); if (isFiniteNumber(fs.lowest_cm1)) return "min "+formatFreq(fs.lowest_cm1); return ""; }
+function targetAnalysisRecord(item) { if (!item) return null; return {label:item.label || null, energy_hartree:item.energy_hartree ?? null, energy_units:item.energy_units || "hartree", frequency_units:item.frequency_units || "cm^-1", frequencies_cm1:item.frequencies_cm1 || null, frequency_summary:item.frequency_summary || null, picked_mode:{index:item.k ?? null, frequency_cm1:item.freq ?? null}}; }
+function scoreRecord(item) { if (!item || item.S === undefined || item.S === null) return null; return {S:item.S, energy_hartree:item.energy_hartree ?? null, energy_units:item.energy_units || "hartree", frequency_units:item.frequency_units || "cm^-1", frequencies_cm1:item.frequencies_cm1 || null, frequency_summary:item.frequency_summary || null, decomposition:{beta:item.beta, wbo_progress:item.wbo_progress, wbo_progress_factor:item.wbo_progress_factor, freq:item.freq, mode_index:item.k}, event_terms:item.event_terms || [], core_map:item.core_map, core_sources:item.core_sources, core_pool_dedup_count:item.core_pool_dedup_count, endpoint_consensus:item.endpoint_consensus}; }
+function mechanismRecord(mech) { return {id:mech.id, label:mech.label, cut:mech.cut, dedup_count:mech.dedup_count || 1, dedup_source_ids:mech.dedup_source_ids || [mech.id], dedup_cuts:mech.dedup_cuts || [mech.cut], broken_bonds_R:mech.broken_bonds_R, formed_bonds_R:mech.formed_bonds_R, formed_bonds_P:mech.formed_bonds_P || [], core_atoms_R:mech.core_atoms || [], branch_symmetry:mech.branch_symmetry || null, index_chirality:mech.index_chirality || null, gt:scoreRecord(mech.gt), igs:(mech.igs || []).map(ig => ({label:ig.label, energy_hartree:ig.energy_hartree ?? null, frequency_summary:ig.frequency_summary || null, is_top2:!!ig.is_top2, is_union_top:!!ig.is_union_top, score:scoreRecord(ig)}))}; }
+function buildEnergyFrequencySummary() { return {step:DATA.step, units:{energy:"hartree", frequency:"cm^-1"}, reactant:(DATA.reactant && DATA.reactant.metadata) || null, product:(DATA.product && DATA.product.metadata) || null, mechanisms:(DATA.mechanisms || []).map(mech => ({id:mech.id, label:mech.label, gt:targetAnalysisRecord(mech.gt), igs:(mech.igs || []).map(targetAnalysisRecord)}))}; }
+function buildArchiveManifest() { return {step:DATA.step, n_atoms:DATA.n_atoms, include_gt:!!DATA.include_gt, default_mech_id:DATA.default_mech_id, score_formula:"S = beta * wbo_progress^WBO_PROGRESS_POWER", score_config:DATA.score_config || null, endpoint_metadata:{reactant:(DATA.reactant && DATA.reactant.metadata) || null, product:(DATA.product && DATA.product.metadata) || null}, mechanisms:(DATA.mechanisms || []).map(mechanismRecord), files:{reactant:"R.xyz", product:"P.xyz", gt:"GT/GT.xyz if available", ig:"IG/<label>.xyz", energy_frequency_summary:"energies_frequencies.json", per_mechanism:"mechanisms/mechanism_<id>.json", full_viewer_data:"viewer_data.json", view_html:"view.html"}}; }
+function scoreMeta(item) { if (!item) return "(no data)"; const parts = []; if (item.energy_hartree !== undefined && item.energy_hartree !== null) parts.push("<b>E</b>="+formatEnergy(item.energy_hartree)); if (item.beta !== undefined) parts.push("<b>&beta;</b>="+item.beta.toFixed(3)); if (item.wbo_progress !== undefined) parts.push("<b>wbo</b>="+item.wbo_progress.toFixed(3)); if (item.freq !== undefined && item.freq !== null) parts.push("<b>mode</b>="+formatFreq(item.freq)); const fs = freqSummaryText(item); if (fs) parts.push("<b>freqs</b>="+fs); return parts.length ? parts.join(" ") : "(no data)"; }
+function viewerHtmlForArchive() { return "<!doctype html>\n" + document.documentElement.outerHTML; }
+async function downloadAll() { if (typeof JSZip === "undefined") { alert("Download library is not loaded"); return; } const root = safeName(DATA.step); const zip = new JSZip(); zip.file(root+"/R.xyz", xyzText(DATA.reactant.elements, DATA.reactant.coords, DATA.step+" R")); zip.file(root+"/P.xyz", xyzText(DATA.product.elements, DATA.product.coords, DATA.step+" P")); const firstGTMech = (DATA.mechanisms || []).find(m => m.gt && (m.gt.xyz || m.gt.xyz_in_R)); if (firstGTMech) { const frame = targetFrame(firstGTMech.gt, firstGTMech); zip.file(root+"/GT/GT"+targetSuffix()+".xyz", xyzText(frame.elements, frame.xyz, DATA.step+" GT "+frame.label)); } const seenIG = new Set(); for (const mech of DATA.mechanisms || []) { for (const ig of mech.igs || []) { if (seenIG.has(ig.label)) continue; const frame = targetFrame(ig, mech); if (!frame.xyz) continue; seenIG.add(ig.label); zip.file(root+"/IG/"+safeName(ig.label)+targetSuffix()+".xyz", xyzText(frame.elements, frame.xyz, DATA.step+" "+ig.label+" "+frame.label)); } } const manifest = buildArchiveManifest(); zip.file(root+"/mechanism.json", JSON.stringify(manifest, null, 2)); zip.file(root+"/energies_frequencies.json", JSON.stringify(buildEnergyFrequencySummary(), null, 2)); for (const mech of DATA.mechanisms || []) { zip.file(root+"/mechanisms/mechanism_"+String(mech.id).padStart(3,"0")+".json", JSON.stringify(mechanismRecord(mech), null, 2)); } zip.file(root+"/viewer_data.json", JSON.stringify(DATA, null, 2)); zip.file(root+"/view.html", viewerHtmlForArchive()); const blob = await zip.generateAsync({type:"blob"}); downloadBlob(root+".zip", blob); }
+const animTimers = {};
+const molecularViewers = {};
+function stopAnim(d) { if (animTimers[d]) { clearInterval(animTimers[d]); delete animTimers[d]; } }
+function clearLabels(v) { if (v.removeAllLabels) v.removeAllLabels(); }
+const DEG_PALETTE = ['#1f77b4','#ff7f0e','#2ca02c','#d62728','#9467bd','#8c564b','#e377c2','#17becf','#bcbd22','#3182bd','#e6550d','#31a354','#756bb1','#fdae6b','#74c476','#fd8d3c'];
+function branchBlocks(mech) { return (mech && mech.branch_symmetry && mech.branch_symmetry.blocks) ? mech.branch_symmetry.blocks : []; }
+function branchColorGroups(mech) { return (mech && mech.branch_symmetry && mech.branch_symmetry.color_groups && mech.branch_symmetry.color_groups.length) ? mech.branch_symmetry.color_groups : branchBlocks(mech); }
+function branchRDegMap(mech) { const out = {}; branchColorGroups(mech).forEach((b, idx) => { for (const r of b.r_atoms || []) out[r] = idx; }); return out; }
+function branchProductDegMap(mech, pAligned) { const out = {}; const mapping = mech.mapping_RP || {}; const pToR = {}; for (const r of Object.keys(mapping)) pToR[String(mapping[r])] = r; branchColorGroups(mech).forEach((b, idx) => { for (const p of b.p_atoms || []) { if (pAligned) { if (pToR[String(p)] !== undefined) out[pToR[String(p)]] = idx; } else { out[p] = idx; } } }); return out; }
+function rDegMap(mech) { return showDegeneracy ? branchRDegMap(mech) : null; }
+function mappedProductDegMap(mech, pAligned) { return showDegeneracy ? branchProductDegMap(mech, pAligned) : null; }
+function targetDegMap(frame, mech) { return frame && frame.aligned ? rDegMap(mech) : null; }
+function applyDegeneracyStyles(v, degMap) { if (!degMap) return; for (const idx of Object.keys(degMap)) { const group = parseInt(degMap[idx]); if (!Number.isFinite(group)) continue; const color = DEG_PALETTE[Math.abs(group) % DEG_PALETTE.length]; v.setStyle({serial: parseInt(idx)}, {stick:{radius:0.13,color:color}, sphere:{scale:0.34,color:color}}); } }
+function atomIndex(endpoint, i) { return endpoint.atom_indices ? endpoint.atom_indices[i] : i; }
+function reactantAtomLabels() { return DATA.reactant.elements.map((_, i) => "R"+atomIndex(DATA.reactant,i)); }
+function productAtomLabels(mech, pAligned) {
+ const reverse = Object.fromEntries(Object.entries(mech.mapping_RP).map(([r,p])=>[p,Number(r)]));
+ const order = pAligned ? DATA.reactant.elements.map((_,r)=>mech.mapping_RP[r]) : DATA.product.elements.map((_,p)=>p);
+ return order.map(p=>"P"+atomIndex(DATA.product,p)+(reverse[p]===undefined ? " (unmatched)" : " ← R"+atomIndex(DATA.reactant,reverse[p])));
+}
+function targetAtomLabels(frame) { if (frame && frame.aligned) return reactantAtomLabels(); const els = (frame && frame.elements) || []; return els.map((_, i) => String(i)); }
+function addAtomLabels(v, els, xyz, labels=null) { if (!showAtomIndices || !els || !xyz) return; for (let i=0;i<xyz.length;i++) { const text = labels && labels[i] !== undefined ? String(labels[i]) : String(i); v.addLabel(text, {position:{x:xyz[i][0],y:xyz[i][1],z:xyz[i][2]}, fontSize:9, fontColor:'black', backgroundColor:'white', backgroundOpacity:0.72, borderColor:'#666', borderThickness:0.5, inFront:true}); } }
+function drawBonds(v, xyz, pairs, color) { for (const [i,j] of pairs) { if (!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=xyz.length||j>=xyz.length) continue; v.addCylinder({start:{x:xyz[i][0],y:xyz[i][1],z:xyz[i][2]}, end:{x:xyz[j][0],y:xyz[j][1],z:xyz[j][2]}, color:color, radius:0.16, dashed:true}); } }
+function drawArrows(v, xyz, disp, core) { for (const i of core) { if (!disp||!disp[i]) continue; const d = disp[i]; const len = Math.hypot(d[0],d[1],d[2]); if (len<0.05) continue; v.addArrow({start:{x:xyz[i][0],y:xyz[i][1],z:xyz[i][2]}, end:{x:xyz[i][0]+d[0]*1.5,y:xyz[i][1]+d[1]*1.5,z:xyz[i][2]+d[2]*1.5}, color:'#0066cc', radius:0.07}); } }
+function addEndpointModel(v, divId, els, xyz) {
+ const mech=findMech(currentMechId),side=divId==='vw_R'?0:divId==='vw_P'?1:null;
+ const endpoint=side===0?DATA.reactant:side===1?DATA.product:null;
+ if (!endpoint || !endpoint.wbo) { v.addModel(buildBody(els,xyz),'xyz'); return; }
+ const aligned=side===1 && productFrame(mech).aligned;
+ const order=aligned ? els.map((_,i)=>mech.mapping_RP[i]) : els.map((_,i)=>i);
+ v.addModel().addAtoms(els.map((elem,i)=>{
+  const bonds=order.flatMap((j,k)=>k!==i && endpoint.wbo[order[i]][j]>.2?[k]:[]);
+  // Draw exact integer orders; fractional WBOs retain a single connectivity line.
+  const bondOrder=bonds.map(k=>{const weight=endpoint.wbo[order[i]][order[k]];return [1,2,3].includes(weight)?weight:1;});
+  return {elem,index:i,serial:i,x:xyz[i][0],y:xyz[i][1],z:xyz[i][2],bonds,bondOrder};
+ }));
+ if (onlyBondChanges) return;
+ for (const [kind,pairs] of Object.entries(mech.order_events||{})) for (const [a,b] of pairs) {
+  const pa=mech.mapping_RP[a],pb=mech.mapping_RP[b];
+  const delta=kind==='strengthened'?1:kind==='weakened'?-1:DATA.product.wbo[pa][pb]-DATA.reactant.wbo[a][b];
+  if (delta===0 || (side===0 && delta>0) || (side===1 && delta<0)) continue;
+  const actual=side===1 && !aligned ? [pa,pb] : [a,b];
+  drawBonds(v,xyz,[actual],delta>0?'green':'red');
+ }
+}
+function describeWitness(mech) {
+ document.getElementById('comparison-note').textContent=DATA.note||'';
+ const events=(mech.event_records||[]).filter(e=>!onlyBondChanges || e.kind==='broken' || e.kind==='formed');document.getElementById('event-details').hidden=!(events.length || mech.mapping_RP);
+ const table=document.getElementById('event-table');table.replaceChildren();
+ const atoms=(endpoint,prefix,indices)=>(indices||[]).map(i=>i===null ? 'unmatched' : endpoint.elements[i]+' '+prefix+atomIndex(endpoint,i)).join('–')||'unmatched';
+ for(const e of events) {const row=document.createElement('p');row.textContent=e.kind+': '+atoms(DATA.reactant,'R',e.r)+' → '+atoms(DATA.product,'P',e.p)+(e.wbo ? ' | WBO '+e.wbo.map(x=>x===null ? 'unmatched' : x.toFixed(3)).join(' → ') : '');table.appendChild(row);}
+ const originalMapping=Object.entries(mech.mapping_RP||{}).map(([r,p])=>[atomIndex(DATA.reactant,Number(r)),atomIndex(DATA.product,p)]);
+ document.getElementById('witness').textContent=JSON.stringify({pattern:mech.pattern_id,mapping:mech.mapping_RP,original_atom_mapping:originalMapping,provenance:mech.provenance},null,2);
+}
+function makeStatic(divId, els, xyz, broken, formed, degMap=null, labels=null) { stopAnim(divId); document.getElementById(divId).innerHTML=""; const v = $3Dmol.createViewer(divId, {backgroundColor:'white'}); addEndpointModel(v, divId, els, xyz); v.setStyle({}, {stick:{radius:0.10}, sphere:{scale:0.20}}); molecularViewers[divId]=v; applyDegeneracyStyles(v, degMap); drawBonds(v, xyz, broken, 'red'); drawBonds(v, xyz, formed, 'green'); addAtomLabels(v, els, xyz, labels); v.zoomTo(); v.render(); return v; }
+function makeAnimated(divId, els, xyz, disp, broken, formed, core, degMap=null, labels=null) { stopAnim(divId); document.getElementById(divId).innerHTML=""; const v = $3Dmol.createViewer(divId, {backgroundColor:'white'}); v.addModel(buildBody(els, xyz), 'xyz'); v.setStyle({}, {stick:{radius:0.10}, sphere:{scale:0.20}}); molecularViewers[divId]=v; applyDegeneracyStyles(v, degMap); drawBonds(v, xyz, broken, 'red'); drawBonds(v, xyz, formed, 'green'); drawArrows(v, xyz, disp, core); addAtomLabels(v, els, xyz, labels); v.zoomTo(); v.render(); let t=0; const period=30, amp=0.6; animTimers[divId] = setInterval(()=>{ t=(t+1)%period; const scale = amp*Math.sin(2*Math.PI*t/period); const cur = xyzAt(xyz, disp, scale); v.removeAllModels(); v.removeAllShapes(); clearLabels(v); v.addModel(buildBodyAt(els, xyz, disp, scale), 'xyz'); v.setStyle({}, {stick:{radius:0.10}, sphere:{scale:0.20}}); applyDegeneracyStyles(v, degMap); drawBonds(v, cur, broken, 'red'); drawBonds(v, cur, formed, 'green'); drawArrows(v, cur, disp, core); addAtomLabels(v, els, cur, labels); v.render(); }, 60); return v; }
+function stopInterpolation() { if (interpPlayTimer) { clearInterval(interpPlayTimer); interpPlayTimer=null; } document.getElementById('interpPlayBtn').textContent='Play'; }
+function renderInterpolationFrame() { const mech=findMech(currentMechId); const path=mech && mech.endpoint_interpolation; document.getElementById("interp-panel").hidden=!(path && path.frames && path.frames.length); const div=document.getElementById('vw_interp'); if (!path || !path.frames || !path.frames.length) { div.innerHTML=''; interpViewer=null; interpViewerMechId=null; document.getElementById('interp_meta').textContent='Interpolation unavailable'; return; } const slider=document.getElementById('interpFrame'); slider.max=String(path.frames.length-1); const index=Math.max(0,Math.min(path.frames.length-1,parseInt(slider.value)||0)); const frame=path.frames[index]; const sameViewer=!!(interpViewer && interpViewerMechId===mech.id); const savedView=(sameViewer && interpViewer.getView) ? interpViewer.getView() : null; if (!sameViewer) { div.innerHTML=''; interpViewer=$3Dmol.createViewer('vw_interp',{backgroundColor:'white'}); interpViewerMechId=mech.id; } else { interpViewer.removeAllModels(); interpViewer.removeAllShapes(); clearLabels(interpViewer); } const v=interpViewer; v.addModel(buildBody(DATA.reactant.elements,frame.coords),'xyz'); v.setStyle({},{stick:{radius:0.10},sphere:{scale:0.20}}); applyDegeneracyStyles(v,rDegMap(mech)); drawBonds(v,frame.coords,mech.broken_bonds_R,'red'); drawBonds(v,frame.coords,mech.formed_bonds_R,'green'); addAtomLabels(v,DATA.reactant.elements,frame.coords,reactantAtomLabels()); if (showClashHighlights) { const clashAtoms=new Set(); for (const pair of (frame.clashes.pairs||[])) for (const atom of pair.atoms) clashAtoms.add(atom); for (const atom of clashAtoms) v.setStyle({serial:atom},{stick:{radius:0.14,color:'#d000ff'},sphere:{scale:0.42,color:'#d000ff'}}); } if (savedView && v.setView) v.setView(savedView); else v.zoomTo(); v.render(); document.getElementById('interp_t').textContent='t='+frame.t.toFixed(2); document.getElementById('interp_method').textContent=path.method; const ratio=frame.clashes.minimum_radius_ratio; const pairs=(frame.clashes.pairs||[]).map(p=>'R'+p.atoms[0]+'–R'+p.atoms[1]).join(', '); const residuals=frame.constraint_residuals||{}; const geometry=' <b>persistent bond error</b>='+((100*(residuals.max_persistent_bond_relative_error||0)).toFixed(2))+'% <b>angle error</b>='+((residuals.max_angle_error_degrees||0).toFixed(2))+'° <b>torsion error</b>='+((residuals.max_torsion_error_degrees||0).toFixed(2))+'°'; document.getElementById('interp_meta').innerHTML='<span class="'+(frame.clashes.count?'clash-bad':'clash-ok')+'"><b>severe overlaps</b>='+frame.clashes.count+'</span> <b>min clearance</b>='+(ratio===null?'n/a':ratio.toFixed(3)+' × covalent radii')+geometry+(pairs?' <b>pairs</b>='+pairs:''); }
+function toggleInterpolation() { if (interpPlayTimer) { stopInterpolation(); return; } document.getElementById('interpPlayBtn').textContent='Pause'; interpPlayTimer=setInterval(()=>{ const slider=document.getElementById('interpFrame'); let next=(parseInt(slider.value)||0)+1; if (next>parseInt(slider.max)) next=0; slider.value=String(next); renderInterpolationFrame(); },180); }
+function render() { const mech = findMech(currentMechId); describeWitness(mech); document.getElementById('r_meta').innerHTML = structureMeta(DATA.reactant); document.getElementById('p_meta').innerHTML = structureMeta(DATA.product); document.querySelectorAll('.mech-sel button[data-id]').forEach(b => { b.classList.toggle('active', parseInt(b.dataset.id)===currentMechId); }); makeStatic('vw_R', DATA.reactant.elements, DATA.reactant.coords, mech.broken_bonds_R, [], rDegMap(mech), reactantAtomLabels()); const pFrame = productFrame(mech), pAligned = pFrame.aligned, pEls = pFrame.elements, pXYZ = pFrame.xyz; const pFormed = pAligned ? mech.formed_bonds_R : (mech.formed_bonds_P || []); makeStatic('vw_P', pEls, pXYZ, [], pFormed, mappedProductDegMap(mech, pAligned), productAtomLabels(mech, pAligned)); document.getElementById('prod_label').innerHTML = "<a class=\"dl\" href=\"neon.xyz\" download>XYZ</a>"; renderInterpolationFrame(); const gtFrame = mech.gt ? targetFrame(mech.gt, mech) : null; const showGT = !!(gtFrame && gtFrame.disp); document.getElementById('ref-row').classList.toggle('no-gt', !showGT); document.getElementById('gt_panel').style.display = showGT ? "" : "none"; if (showGT) { makeAnimated('vw_GT', gtFrame.elements, gtFrame.xyz, gtFrame.disp, gtFrame.broken, gtFrame.formed, gtFrame.core, targetDegMap(gtFrame, mech), targetAtomLabels(gtFrame)); document.getElementById('gt_S').innerHTML = "S = "+mech.gt.S.toFixed(3)+" <button class='dl' onclick='downloadGT()'>XYZ</button>"; document.getElementById('gt_meta').innerHTML = scoreMeta(mech.gt)+" <b>frame</b>="+gtFrame.label; } else { stopAnim('vw_GT'); document.getElementById('vw_GT').innerHTML = ""; } const grid = document.getElementById('grid'); grid.innerHTML = ""; const igs = [...mech.igs].sort((a,b) => (b.S||0) - (a.S||0)); igs.forEach((ig, idx) => { const frame = targetFrame(ig, mech); const div = document.createElement('div'); let cls = 'panel'; if (ig.is_top2) cls += ' top2'; if (ig.is_union_top && !ig.is_top2) cls += ' union'; div.className = cls; const sStr = ig.S !== undefined ? "S = "+ig.S.toFixed(3) : "no score"; const tag = ig.is_top2 ? '<span style="background:#d4af37;color:white;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:4px">TOP2</span>' : (ig.is_union_top ? '<span style="background:#ff9;color:#660;padding:1px 6px;border-radius:3px;font-size:11px;margin-left:4px">union</span>' : ''); const dl = frame.xyz ? '<button class="dl">XYZ</button> ' : ''; div.innerHTML = '<div class="ph"><span class="lbl">'+ig.label+tag+'</span><span class="rk">'+dl+sStr+'</span></div><div class="vw"><div id="vw_ig'+idx+'" class="vwbox"></div></div><div class="meta">'+scoreMeta(ig)+" <b>frame</b>="+frame.label+"</div>"; grid.appendChild(div); const btn = div.querySelector('button.dl'); if (btn) btn.onclick = () => downloadIG(ig); if (frame.disp) makeAnimated("vw_ig"+idx, frame.elements, frame.xyz, frame.disp, frame.broken, frame.formed, frame.core, targetDegMap(frame, mech), targetAtomLabels(frame)); else if (frame.xyz) makeStatic("vw_ig"+idx, frame.elements, frame.xyz, frame.broken, frame.formed, targetDegMap(frame, mech), targetAtomLabels(frame)); }); }
+const ms = document.getElementById('mech-sel'); ms.innerHTML = "<span style='font-size:13px;margin-right:8px;color:#444'>Mechanism:</span>"; document.getElementById('downloadAllBtn').onclick = downloadAll; document.getElementById('showAtomIndices').onchange = (e) => { showAtomIndices = !!e.target.checked; render(); }; document.getElementById('showDegeneracy').onchange = (e) => { showDegeneracy = !!e.target.checked; render(); }; document.getElementById('rOrdered').onchange = (e) => { rOrdered = !!e.target.checked; render(); }; DATA.mechanisms.forEach(m => { const b = document.createElement('button'); b.dataset.id = m.id; b.textContent = m.label + (m.gt ? "  GT S=" + m.gt.S.toFixed(3) : ""); if ((m.dedup_count||1) > 1) b.title = "Analytical branch encounters: "+m.dedup_count+"; source mechanisms: "+m.dedup_source_ids.join(", ")+"; cuts: "+m.dedup_cuts.join(", "); b.onclick = () => { currentMechId = m.id; render(); }; ms.appendChild(b); });
+document.getElementById('interpFrame').oninput = renderInterpolationFrame;
+document.getElementById('interpPlayBtn').onclick = toggleInterpolation;
+document.getElementById('showClashHighlights').onchange = (e) => { showClashHighlights=!!e.target.checked; renderInterpolationFrame(); };
+document.getElementById('onlyBondChanges').checked = onlyBondChanges;
+document.getElementById('onlyBondChanges').onchange = e => {
+ const views = Object.fromEntries(Object.entries(molecularViewers).map(([id,v])=>[id,v.getView()]));
+ onlyBondChanges = e.target.checked;
+ render();
+ for (const [id,view] of Object.entries(views)) if (molecularViewers[id]) { molecularViewers[id].setView(view); molecularViewers[id].render(); }
+};
+window.addEventListener('load', render);
+window.addEventListener('resize',()=>Object.values(molecularViewers).forEach(v=>{v.resize();v.render()}));
+</script>
+</body></html>
