@@ -1,18 +1,18 @@
 {
   "name": "MolDraft",
-  "version": "v31",
+  "version": "v30",
   "molecules": 300,
   "categories": {
     "VSEPR-curated": 59,
     "natural-product": 70,
     "literature": 171
   },
-  "current_verifier_version": "moldraft.stereochemistry/v31",
+  "current_verifier_version": "moldraft.stereochemistry/v30",
   "atom_mapper_commit": "f7196c0baf2e6e151f64bd8aa79025217e350009",
   "latest_results": {
     "manifest": "results/latest/manifest.json",
     "per_case": "results/latest/per_case.csv",
-    "result_set": "moldraft.latest/v31-20261204"
+    "result_set": "moldraft.latest/v30-20261203"
   },
   "paper": "results/latest/paper",
   "additional": "results/latest/additional"

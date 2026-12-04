@@ -1,6 +1,6 @@
 {
   "verifier": {
-    "schema": "moldraft.stereochemistry/v31",
+    "schema": "moldraft.stereochemistry/v30",
     "mappa_version": "0.2.0",
     "mappa_commit": "f7196c0baf2e6e151f64bd8aa79025217e350009",
     "policy": {

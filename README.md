@@ -19,7 +19,7 @@ MolDraft benchmarks how well multimodal language models build 3D molecular struc
 
 ## Dataset and results
 
-The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated structures, 70 natural products, and 171 literature structures. The **latest complete results** cover **12 models** with **2,014 of 3,600 attempts passing**. GPT-6.2 Astra leads with **277/300 (92.33%)**. The PNG-and-Bash ablation resolves **255/300** molecules, compared with **256/300** for the four-tool GPT-6.1 Sol setup.
+The benchmark contains **300 drawing–structure pairs** across 59 VSEPR-curated structures, 70 natural products, and 171 literature structures. The **latest complete results** cover **12 models** with **2,035 of 3,600 attempts passing**. GPT-6.2 Astra leads with **279/300 (93.00%)**. The PNG-and-Bash ablation resolves **256/300** molecules, compared with **258/300** for the four-tool GPT-6.1 Sol setup.
 
 | What you need | Where to find it |
 | --- | --- |

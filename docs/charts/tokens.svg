@@ -13,8 +13,8 @@
 <line x1="508.0" x2="508.0" y1="20" y2="528" stroke="#e4e4e7"/>
 <line x1="932.0" x2="932.0" y1="20" y2="528" stroke="#e4e4e7"/>
 </g>
-<path class="shade" d="M228.9,528 L228.9,175.8 L246.7,175.8 L246.7,59.0 L932,59.0 L932,528 Z" fill="#09090b" fill-opacity="0.05" stroke="none"/>
-<path class="frontier" d="M228.9,528 L228.9,175.8 L246.7,175.8 L246.7,59.0 L932,59.0" fill="none" stroke="#009652" stroke-width="1.5" stroke-opacity="0.9" stroke-linejoin="round"/>
+<path class="shade" d="M228.9,528 L228.9,172.4 L246.7,172.4 L246.7,55.6 L932,55.6 L932,528 Z" fill="#09090b" fill-opacity="0.05" stroke="none"/>
+<path class="frontier" d="M228.9,528 L228.9,172.4 L246.7,172.4 L246.7,55.6 L932,55.6" fill="none" stroke="#009652" stroke-width="1.5" stroke-opacity="0.9" stroke-linejoin="round"/>
 <g class="axes" stroke="#71717b" stroke-opacity="0.4" stroke-width="1">
 <line x1="84" x2="932" y1="528" y2="528"/>
 <line x1="84" x2="84" y1="20" y2="528"/>
@@ -39,40 +39,40 @@
 <text transform="translate(18,274.0) rotate(-90)" text-anchor="middle">SUCCESS RATE (%)</text>
 </g>
 <g class="points">
-<rect class="pt pt-frontier" data-i="0" data-id="gpt-6.2-astra" x="240.7" y="53.0" width="12" height="12" fill="#016846" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6.2 Astra (high): 92.3%, 24.19M</title></rect>
+<rect class="pt pt-frontier" data-i="0" data-id="gpt-6.2-astra" x="240.7" y="49.6" width="12" height="12" fill="#016846" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6.2 Astra (high): 93.0%, 24.19M</title></rect>
 <rect class="pt" data-i="1" data-id="gpt-6-astra" x="284.4" y="72.6" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6 Astra (high): 88.7%, 30.5M</title></rect>
-<rect class="pt" data-i="2" data-id="gpt-6.1-sol" x="244.3" y="89.5" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6.1 Sol (high): 85.3%, 24.54M</title></rect>
-<rect class="pt" data-i="3" data-id="claude-opus-5" x="728.8" y="165.7" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Claude Opus 5 (high): 70.3%, 340.89M</title></rect>
-<rect class="pt pt-frontier" data-i="4" data-id="claude-opus-5-5" x="222.9" y="169.8" width="12" height="12" fill="#016846" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Claude Opus 5.5 (high): 69.3%, 21.97M</title></rect>
-<rect class="pt" data-i="5" data-id="claude-fable-5-1" x="370.3" y="211.4" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Claude Fable 5.1 (high): 61.3%, 48.65M</title></rect>
-<rect class="pt" data-i="6" data-id="gpt-6-sol" x="382.5" y="230.0" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6 Sol (high): 57.7%, 51.97M</title></rect>
-<rect class="pt" data-i="7" data-id="qwen3.8-max" x="669.2" y="252.1" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Qwen3.8-Max (medium): 53.3%, 246.59M</title></rect>
-<rect class="pt" data-i="8" data-id="kimi-k3" x="797.1" y="269.0" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Kimi K3 (high): 50.0%, 493.76M</title></rect>
-<rect class="pt" data-i="9" data-id="gpt-6-luna" x="523.8" y="375.7" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6 Luna (high): 29.0%, 111.97M</title></rect>
+<rect class="pt" data-i="2" data-id="gpt-6.1-sol" x="244.3" y="86.1" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6.1 Sol (high): 86.0%, 24.54M</title></rect>
+<rect class="pt" data-i="3" data-id="claude-opus-5" x="728.8" y="160.6" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Claude Opus 5 (high): 71.3%, 340.89M</title></rect>
+<rect class="pt pt-frontier" data-i="4" data-id="claude-opus-5-5" x="222.9" y="166.4" width="12" height="12" fill="#016846" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Claude Opus 5.5 (high): 70.0%, 21.97M</title></rect>
+<rect class="pt" data-i="5" data-id="claude-fable-5-1" x="370.3" y="201.3" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Claude Fable 5.1 (high): 63.3%, 48.65M</title></rect>
+<rect class="pt" data-i="6" data-id="gpt-6-sol" x="382.5" y="228.4" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6 Sol (high): 58.0%, 51.97M</title></rect>
+<rect class="pt" data-i="7" data-id="qwen3.8-max" x="669.2" y="248.7" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Qwen3.8-Max (medium): 54.0%, 246.59M</title></rect>
+<rect class="pt" data-i="8" data-id="kimi-k3" x="797.1" y="265.6" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Kimi K3 (high): 50.7%, 493.76M</title></rect>
+<rect class="pt" data-i="9" data-id="gpt-6-luna" x="523.8" y="374.0" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>GPT-6 Luna (high): 29.3%, 111.97M</title></rect>
 <rect class="pt" data-i="10" data-id="qwen3.8-27b" x="852.2" y="475.6" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Qwen3.8-27B (medium): 9.3%, 666.23M</title></rect>
 <rect class="pt" data-i="11" data-id="nemotron-3.5-super-vl-120b-a12b" x="610.4" y="499.3" width="10" height="10" fill="#71717b" stroke="#ffffff" stroke-width="2" tabindex="0"><title>Nemotron 3.5 Super VL: 4.7%, 179.15M</title></rect>
 </g>
 <g class="labels" font-size="14" pointer-events="none">
-<text x="246.7" y="43.0" text-anchor="middle" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6.2 Astra (high)</text>
-<text x="246.7" y="43.0" text-anchor="middle" dominant-baseline="middle" fill="#09090b">GPT-6.2 Astra<tspan fill="#71717b"> (high)</tspan></text>
+<text x="246.7" y="39.6" text-anchor="middle" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6.2 Astra (high)</text>
+<text x="246.7" y="39.6" text-anchor="middle" dominant-baseline="middle" fill="#09090b">GPT-6.2 Astra<tspan fill="#71717b"> (high)</tspan></text>
 <text x="298.4" y="77.6" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6 Astra (high)</text>
 <text x="298.4" y="77.6" text-anchor="start" dominant-baseline="middle" fill="#09090b">GPT-6 Astra<tspan fill="#71717b"> (high)</tspan></text>
-<text x="258.3" y="94.5" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6.1 Sol (high)</text>
-<text x="258.3" y="94.5" text-anchor="start" dominant-baseline="middle" fill="#09090b">GPT-6.1 Sol<tspan fill="#71717b"> (high)</tspan></text>
-<text x="742.8" y="170.7" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Claude Opus 5 (high)</text>
-<text x="742.8" y="170.7" text-anchor="start" dominant-baseline="middle" fill="#09090b">Claude Opus 5<tspan fill="#71717b"> (high)</tspan></text>
-<text x="228.9" y="159.8" text-anchor="middle" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Claude Opus 5.5 (high)</text>
-<text x="228.9" y="159.8" text-anchor="middle" dominant-baseline="middle" fill="#09090b">Claude Opus 5.5<tspan fill="#71717b"> (high)</tspan></text>
-<text x="384.3" y="216.4" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Claude Fable 5.1 (high)</text>
-<text x="384.3" y="216.4" text-anchor="start" dominant-baseline="middle" fill="#09090b">Claude Fable 5.1<tspan fill="#71717b"> (high)</tspan></text>
-<text x="396.5" y="235.0" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6 Sol (high)</text>
-<text x="396.5" y="235.0" text-anchor="start" dominant-baseline="middle" fill="#09090b">GPT-6 Sol<tspan fill="#71717b"> (high)</tspan></text>
-<text x="683.2" y="257.1" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Qwen3.8-Max (medium)</text>
-<text x="683.2" y="257.1" text-anchor="start" dominant-baseline="middle" fill="#09090b">Qwen3.8-Max<tspan fill="#71717b"> (medium)</tspan></text>
-<text x="811.1" y="274.0" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Kimi K3 (high)</text>
-<text x="811.1" y="274.0" text-anchor="start" dominant-baseline="middle" fill="#09090b">Kimi K3<tspan fill="#71717b"> (high)</tspan></text>
-<text x="537.8" y="380.7" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6 Luna (high)</text>
-<text x="537.8" y="380.7" text-anchor="start" dominant-baseline="middle" fill="#09090b">GPT-6 Luna<tspan fill="#71717b"> (high)</tspan></text>
+<text x="240.3" y="91.1" text-anchor="end" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6.1 Sol (high)</text>
+<text x="240.3" y="91.1" text-anchor="end" dominant-baseline="middle" fill="#09090b">GPT-6.1 Sol<tspan fill="#71717b"> (high)</tspan></text>
+<text x="742.8" y="165.6" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Claude Opus 5 (high)</text>
+<text x="742.8" y="165.6" text-anchor="start" dominant-baseline="middle" fill="#09090b">Claude Opus 5<tspan fill="#71717b"> (high)</tspan></text>
+<text x="228.9" y="156.4" text-anchor="middle" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Claude Opus 5.5 (high)</text>
+<text x="228.9" y="156.4" text-anchor="middle" dominant-baseline="middle" fill="#09090b">Claude Opus 5.5<tspan fill="#71717b"> (high)</tspan></text>
+<text x="384.3" y="206.3" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Claude Fable 5.1 (high)</text>
+<text x="384.3" y="206.3" text-anchor="start" dominant-baseline="middle" fill="#09090b">Claude Fable 5.1<tspan fill="#71717b"> (high)</tspan></text>
+<text x="396.5" y="233.4" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6 Sol (high)</text>
+<text x="396.5" y="233.4" text-anchor="start" dominant-baseline="middle" fill="#09090b">GPT-6 Sol<tspan fill="#71717b"> (high)</tspan></text>
+<text x="683.2" y="253.7" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Qwen3.8-Max (medium)</text>
+<text x="683.2" y="253.7" text-anchor="start" dominant-baseline="middle" fill="#09090b">Qwen3.8-Max<tspan fill="#71717b"> (medium)</tspan></text>
+<text x="811.1" y="270.6" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Kimi K3 (high)</text>
+<text x="811.1" y="270.6" text-anchor="start" dominant-baseline="middle" fill="#09090b">Kimi K3<tspan fill="#71717b"> (high)</tspan></text>
+<text x="537.8" y="379.0" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">GPT-6 Luna (high)</text>
+<text x="537.8" y="379.0" text-anchor="start" dominant-baseline="middle" fill="#09090b">GPT-6 Luna<tspan fill="#71717b"> (high)</tspan></text>
 <text x="848.2" y="480.6" text-anchor="end" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Qwen3.8-27B (medium)</text>
 <text x="848.2" y="480.6" text-anchor="end" dominant-baseline="middle" fill="#09090b">Qwen3.8-27B<tspan fill="#71717b"> (medium)</tspan></text>
 <text x="624.4" y="504.3" text-anchor="start" dominant-baseline="middle" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-opacity="0.9">Nemotron 3.5 Super VL</text>

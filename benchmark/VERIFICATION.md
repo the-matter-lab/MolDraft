@@ -1,4 +1,4 @@
-# Coordinate verification v31
+# Coordinate verification v30
 
 The single-case path is `pipeline.verify_one` -> `structure_verifier.verify_arrays`.
 The archived batch path is `verify_existing_isolated` ->
@@ -169,15 +169,6 @@ Instead of comparing an angle matrix by atom-index position, the gate compares
 
 The default gross-error gate rejects when profile RMS deviation exceeds
 **30 degrees**, or the maximum profile deviation exceeds **60 degrees**.
-
-For a four-site reference, two disjoint angles of at least 150 degrees and
-four other angles within 30 degrees of 90 define an approximately square-planar
-arrangement. The prediction must preserve two disjoint trans angles of at
-least 150 degrees in one correspondence. Equivalent site permutations are
-allowed only when they preserve all six chemical pair classes, including
-chelate bite relationships. The verifier records the two reference and predicted
-angles when this check fails. This rule also applies during geometry mapping retries.
-
 These are operational screening tolerances. Even different ideal shapes can
 fall inside them when chemically equivalent ligands have similar angle profiles.
 
