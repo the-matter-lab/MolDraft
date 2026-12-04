@@ -10,7 +10,7 @@ function showModel() {
   if (!opener) return;
   const name = opener.dataset.case;
   const model = modelSelect.value;
-  frame.src = 'mappa/' + encodeURIComponent(name) + '/' + model + '.html?v=maritimol';
+  frame.src = 'mappa/' + encodeURIComponent(name) + '/' + model + '.html?v=gemini31';
   dialog.querySelector(".open-full").href = frame.src;
   frame.title = opener.dataset.title + ' reference and ' +
     modelSelect.selectedOptions[0].textContent + ' structure';
