@@ -40,7 +40,7 @@ vsepr_tierC_pentagonal_bipyramidal_IFETEV,VSEPR-curated,png/vsepr_tierC_pentagon
 np_gelsemine,natural-product,png/np_gelsemine.png,xyz/np_gelsemine.xyz,46,24,PubChem CID 5390854
 vsepr_tierC_pentagonal_bipyramidal_ZEYQON,VSEPR-curated,png/vsepr_tierC_pentagonal_bipyramidal_ZEYQON.png,xyz/vsepr_tierC_pentagonal_bipyramidal_ZEYQON.xyz,63,39,CSD ZEYQON
 vsepr_tierC_seesaw_LUYXEJ,VSEPR-curated,png/vsepr_tierC_seesaw_LUYXEJ.png,xyz/vsepr_tierC_seesaw_LUYXEJ.xyz,79,37,CSD LUYXEJ
-vsepr_tierC_seesaw_QOTSUQ,VSEPR-curated,png/vsepr_tierC_seesaw_QOTSUQ.png,xyz/vsepr_tierC_seesaw_QOTSUQ.xyz,65,31,CSD QOTSUQ
+vsepr_tierC_seesaw_QOTSUQ,VSEPR-curated,png/vsepr_tierC_seesaw_QOTSUQ.png,xyz/vsepr_tierC_seesaw_QOTSUQ.xyz,65,31,CSD QOTSUQ (drawing-aligned regioisomer)
 vsepr_tierC_square_planar_DAKMEK,VSEPR-curated,png/vsepr_tierC_square_planar_DAKMEK.png,xyz/vsepr_tierC_square_planar_DAKMEK.xyz,69,25,CSD DAKMEK
 vsepr_tierC_square_planar_DAMBEA,VSEPR-curated,png/vsepr_tierC_square_planar_DAMBEA.png,xyz/vsepr_tierC_square_planar_DAMBEA.xyz,66,33,CSD DAMBEA
 np_azadiradione,natural-product,png/np_azadiradione.png,xyz/np_azadiradione.xyz,67,33,PubChem CID 12308714

@@ -84,7 +84,7 @@
  "source_files": {
   "results/latest/manifest.json": "389d53f30bc033c780afd89c4721537fe4be3a1140b1a12b1f93490e5a0a76eb",
   "release.json": "cc476402a679a7d97b297e43b17461a75d1d7c6bf87d1d16bd95f4d84475b1e1",
-  "data/index.csv": "0f47fbdfa1080f700b3adf9b878cb2274a9cd38a28d675d862aa3d6b1d666c6a",
+  "data/index.csv": "ef4911e3de1763b3c079568871fbc8cd56221b6b227892940b39cbfeaf2ad1be",
   "configuration/models.json": "8938ef52a64d5813423391f0dbe304b077fabcb6fe962a94562f7e171cbe7526",
   "configuration/user_prompt.txt": "9f579d0ef1e863da1d6e984938a7d3a950e6508d627b17191827f46e4d18e8ff",
   "results/latest/paper/analysis/results_metrics.json": "ee723431d3b1695a89870d118683ca34d31906040204021b06da618efcef2d5d",

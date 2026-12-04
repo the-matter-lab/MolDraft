@@ -40,7 +40,7 @@ vsepr_tierC_pentagonal_bipyramidal_IFETEV	VSEPR	tierC_metal/pentagonal_bipyramid
 np_gelsemine	natural_product	natural_product	gelsemine	C20H22N2O2	PubChem 3D conformer	PubChem CID 5390854	1		SynArchive target-molecule drawing	7	https://synarchive.com/syn/29
 vsepr_tierC_pentagonal_bipyramidal_ZEYQON	VSEPR	tierC_metal/pentagonal_bipyramidal	ZEYQON	C29H24N6O3W	tmQM (GFN2-xTB geometry of a CSD entry)	CSD ZEYQON	6,5	76	drawn from the xyz (xyz2cdxml → ChemDraw)		
 vsepr_tierC_seesaw_LUYXEJ	VSEPR	tierC_metal/seesaw	LUYXEJ	C30H42CrN4Si2	tmQM (GFN2-xTB geometry of a CSD entry)	CSD LUYXEJ	6,5	77	drawn from the xyz (xyz2cdxml → ChemDraw)		
-vsepr_tierC_seesaw_QOTSUQ	VSEPR	tierC_metal/seesaw	QOTSUQ	C22H34BCoN6O	tmQM (GFN2-xTB geometry of a CSD entry)	CSD QOTSUQ	6,5	78	drawn from the xyz (xyz2cdxml → ChemDraw)		
+vsepr_tierC_seesaw_QOTSUQ	VSEPR	tierC_metal/seesaw	QOTSUQ	C22H34BCoN6O	tmQM-derived coordinates; lower pyrazole tBu moved to the B-bound N side to match the input drawing	CSD QOTSUQ (drawing-aligned regioisomer)	6,5	78	drawn from the xyz (xyz2cdxml → ChemDraw)		
 vsepr_tierC_square_planar_DAKMEK	VSEPR	tierC_metal/square_planar	DAKMEK	C20H44N2OsP2	tmQM (GFN2-xTB geometry of a CSD entry)	CSD DAKMEK	6,5	79	drawn from the xyz (xyz2cdxml → ChemDraw)		
 vsepr_tierC_square_planar_DAMBEA	VSEPR	tierC_metal/square_planar	DAMBEA	C29H33N3Ru	tmQM (GFN2-xTB geometry of a CSD entry)	CSD DAMBEA	6,5	80	drawn from the xyz (xyz2cdxml → ChemDraw)		
 np_azadiradione	natural_product	natural_product	azadiradione	C28H34O5	PubChem 3D conformer	PubChem CID 12308714	1		SynArchive target-molecule drawing	7	https://synarchive.com/syn/318
